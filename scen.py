@@ -9,11 +9,14 @@
 - 지금 시장 상태(성장 기대 · 물가 압력 · 경기 둔화 · 시장에 돈이 마름)는 한 달 새 주식 · 반도체 · 금 · 구리 · 10년 금리의 방향으로 고른다.
 - 지난 1년(2026-11-30 사용자: 시간 흐름으로 보기): 달마다 마지막 거래일의 지도를 같은 셈으로 다시 만든다(hist · 그때 이미 나와 있던 자료만).
   그 달의 '한 달 전'은 그 앞 달 말이다. 신호마다 ●가 되는 기준(NEED)을 같이 넣어 화면의 갈림길('이게 바뀌면 더 가까워집니다')에 쓴다.
+- 앞으로 — 선거 달력(2026-11-30 사용자: 월가아재가 내년 · 2028년 대선 전 시장이 안 좋을 거라 했다, 선거로 앞으로 언제쯤 사는 게 좋을지):
+  미국 대통령 임기 4년(대선 해 = 4년 차)마다 S&P500(가격 · 1950~) · 임기 몇 번째 달 말에 사면 12개월 뒤 · 선거날 뒤 1년 · 두 번째 임기만 따로,
+  한국 선거(대통령 · 국회의원 · 지방) 앞뒤 주가(OECD 한국 주가지수 · 달). 해를 섞는 시험으로 우연인지도 본다(cycle).
 - 판단을 돕는 화면이지 사고팔라는 신호가 아니다. 옐로우닷 · 옐로우업다운 계산과 상관없다.
 - prices.py · desk.py를 불러오지 않는다(market.fetch만). FRED는 브라우저 흉내 UA를 막아서 파이썬 기본 UA로 받는다.
   하나를 못 받아도 그 신호만 '자료 없음'으로 두고 나머지는 만든다."""
-import json, time, datetime, urllib.request
-from market import fetch
+import json, time, datetime, urllib.request, urllib.parse, bisect, random, statistics
+from market import fetch, UA
 
 FRED = {   # 기호: (이름, 관측일 뒤 발표까지 늦음 · 일)
     'PCEPILFE': ('근원 PCE 물가', 58), 'CPILFESL': ('근원 CPI', 45), 'T10YIE': ('10년 기대 인플레', 1),
@@ -294,6 +297,148 @@ def numbers(X):
     return rows
 
 
+# ───────────── 정치 사이클 — 앞으로 선거 달력 ─────────────
+CY_FROM = 1950                                   # 흔히 쓰는 시작 해(그 앞 대공황 · 전쟁 때는 따로 본다)
+SECOND = (1956, 1972, 1984, 1996, 2004, 2012, 2024)   # 재선된 대통령의 두 번째 임기가 시작된 대선(1951년 연임 제한 뒤 — 다음 대선에 못 나옴)
+KR = {   # 한국 선거 날짜(직선 대통령 1987~ · 국회의원 · 지방선거) — 다음 선거는 scenarios.json calendar
+    'pres': ['1987-12-16', '1992-12-18', '1997-12-18', '2002-12-19', '2007-12-19', '2012-12-19', '2017-05-09', '2022-03-09', '2025-06-03'],
+    'gen': ['1988-04-26', '1992-03-24', '1996-04-11', '2000-04-13', '2004-04-15', '2008-04-09', '2012-04-11', '2016-04-13', '2020-04-15', '2024-04-10'],
+    'local': ['1995-06-27', '1998-06-04', '2002-06-13', '2006-05-31', '2010-06-02', '2014-06-04', '2018-06-13', '2022-06-01', '2026-06-03']}
+
+
+def us_eday(y):
+    """미국 선거일 — 11월 첫 월요일 다음 화요일"""
+    d = datetime.date(y, 11, 1)
+    return (d + datetime.timedelta(days=(0 - d.weekday()) % 7 + 1)).isoformat()
+
+
+def cyear(y):
+    """대통령 임기 몇 년 차 — 대선 해가 4년 차, 그다음 해(취임)가 1년 차"""
+    return (y - 1) % 4 + 1
+
+
+def stat(v):
+    v = sorted(x for x in v if x is not None)
+    if not v:
+        return None
+    return {'n': len(v), 'avg': round(statistics.mean(v), 1), 'med': round(statistics.median(v), 1),
+            'up': sum(1 for x in v if x > 0), 'min': round(v[0], 1), 'max': round(v[-1], 1)}
+
+
+def yahoo_long(sym, start=-1325635200):
+    """1928년부터 일봉 종가 — market.fetch는 1970년부터라 정치 사이클(1950~)에만 따로 받는다"""
+    url = (f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}'
+           f'?period1={start}&period2={int(time.time())}&interval=1d')
+    for k in range(2):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                res = json.load(r)['chart']['result'][0]
+            return [(datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat(), c)
+                    for t, c in zip(res['timestamp'], res['indicators']['quote'][0]['close']) if c]
+        except Exception as e:
+            print(f'{sym} 긴 자료 못 받음:', e); time.sleep(2)
+    return []
+
+
+def cycle(spx, krm, asof):
+    """S&P500(spx: [(날짜, 종가)] · 가격, 배당 뺌)을 미국 대통령 임기로 나눠 본 지난 기록 + 한국 선거 앞뒤 주가(krm: OECD 한국 주가지수, 달).
+       asof 뒤 값은 쓰지 않는다. 올해(아직 안 끝난 해)는 해마다 기록에 넣지 않는다"""
+    s = [x for x in spx if x[0] <= asof]
+    ds = [d for d, _ in s]
+    def at(d):
+        i = bisect.bisect_right(ds, d) - 1
+        return s[i][1] if i >= 0 else None
+    def plus(d, n):
+        return (D(d) + datetime.timedelta(days=n)).isoformat()
+    ye = {}
+    for d, c in s:
+        ye[int(d[:4])] = c
+    Y = int(asof[:4])
+    ret = {y: (ye[y] / ye[y - 1] - 1) * 100 for y in range(min(ye) + 1, Y)}
+    sec = {e + k for e in SECOND for k in (1, 2, 3, 4)}
+    new = [y for y in ret if y >= CY_FROM]
+    years = []
+    for k in (1, 2, 3, 4):
+        ys = [y for y in new if cyear(y) == k]
+        years.append({'k': k, 'all': stat([ret[y] for y in ys]), 'second': stat([ret[y] for y in ys if y in sec]),
+                      'first': stat([ret[y] for y in ys if y not in sec]),
+                      'old': stat([ret[y] for y in ret if y < 1968 and cyear(y) == k]),   # 1929~1967(대공황 · 전쟁 포함)
+                      'secondYears': [[y, round(ret[y], 1)] for y in ys if y in sec]})
+    # 선거날 → 1년 뒤 · 중간선거 해 가장 낮은 날 → 1년 뒤(지나고 나서야 아는 날)
+    elec = {2: [], 4: []}
+    low = []
+    for y in range(CY_FROM, Y + 1):
+        k = cyear(y)
+        if k not in (2, 4) or plus(us_eday(y), 365) > asof:
+            continue
+        e = us_eday(y)
+        elec[k].append((y, (at(plus(e, 365)) / at(e) - 1) * 100))
+        if k == 2:
+            yr = [(d, c) for d, c in s if d[:4] == str(y)]
+            lo = min(yr, key=lambda x: x[1])
+            hi = max(c for d, c in s if f'{y - 1}-01-01' <= d <= lo[0])
+            low.append(((at(plus(lo[0], 365)) / lo[1] - 1) * 100, (lo[1] / hi - 1) * 100))
+    after = {str(k): {'all': stat([r for y, r in v]), 'second': stat([r for y, r in v if y in sec]),
+                      'first': stat([r for y, r in v if y not in sec])} for k, v in elec.items()}
+    # 임기 몇 번째 달(1~48) 말에 사면 12개월 뒤 — 이번 달(아직 안 끝남)은 뺀다
+    me = {}
+    for d, c in s:
+        if d[:7] < asof[:7]:
+            me[d[:7]] = c
+    mk = sorted(me)
+    fwd = {}
+    for i, k in enumerate(mk[:-12]):
+        if k >= f'{CY_FROM}-01':
+            fwd.setdefault((cyear(int(k[:4])) - 1) * 12 + int(k[5:7]), []).append((me[mk[i + 12]] / me[k] - 1) * 100)
+    months = [[round(statistics.mean(fwd[c]), 1), len(fwd[c]), sum(1 for x in fwd[c] if x > 0)] if c in fwd else None for c in range(1, 49)]
+    by_year = [stat([x for c in range(k * 12 - 11, k * 12 + 1) for x in fwd.get(c, [])]) for k in (1, 2, 3, 4)]
+    # 해를 마구 섞었을 때 3년 차 − 2년 차 차이가 이만큼 이상 나올 확률(씨앗을 고정해 날마다 같은 값) — 1968~는 이 규칙이 책으로 알려진 뒤
+    def ptest(lo):
+        ys = [y for y in ret if y >= lo]
+        def gap(R):
+            return statistics.mean([r for y, r in zip(ys, R) if cyear(y) == 3]) - statistics.mean([r for y, r in zip(ys, R) if cyear(y) == 2])
+        R = [ret[y] for y in ys]; real = gap(R); rnd = random.Random(1); n = 0
+        for _ in range(4000):
+            R2 = R[:]; rnd.shuffle(R2); n += gap(R2) >= real
+        return {'from': lo, 'to': Y - 1, 'd': round(real, 1), 'p': round(n / 4000, 3)}
+    # 지금 — 이번 임기 몇 년 차 · 올해 · 가장 최근 미국 선거날 뒤
+    k = cyear(Y)
+    last_e = max((us_eday(y) for y in (Y - 1, Y) if y % 2 == 0 and us_eday(y) <= asof), default=None)
+    now = {'year': Y, 'k': k, 'second': (Y - k) in SECOND, 'ytd': round((s[-1][1] / ye[Y - 1] - 1) * 100, 1),
+           'elec': last_e, 'since': round((s[-1][1] / at(last_e) - 1) * 100, 1) if last_e else None,
+           'elecK': cyear(int(last_e[:4])) if last_e else None}
+    # 한국 선거 앞뒤(달 자료 — 선거가 든 달 기준): 6개월 전 → 선거 · 선거 → 6개월 · 선거 → 12개월
+    kr = None
+    if krm:
+        md_ = [d for d, _ in krm]; mc = [c for _, c in krm]
+        def w(d, a, b):
+            k = d[:7] + '-01'
+            if k not in md_:
+                return None
+            i = md_.index(k)
+            return None if i + a < 0 or i + b >= len(mc) else (mc[i + b] / mc[i + a] - 1) * 100
+        kr = {t: {'rows': [[d] + [None if v is None else round(v, 1) for v in (w(d, -6, 0), w(d, 0, 6), w(d, 0, 12))] for d in E],
+                  'b6': stat([w(d, -6, 0) for d in E]), 'a6': stat([w(d, 0, 6) for d in E]), 'a12': stat([w(d, 0, 12) for d in E])}
+              for t, E in KR.items()}
+        # 선거 뒤 6개월(가운데 값)이 아무 달 n개를 뽑았을 때와 다른가 — 양쪽 확률(씨앗 고정)
+        allv = [(mc[i + 6] / mc[i] - 1) * 100 for i in range(len(mc) - 6)]
+        rnd = random.Random(2)
+        for t, E in KR.items():
+            v = [x for x in (w(d, 0, 6) for d in E) if x is not None]
+            m = statistics.median(v); lo = hi = 0
+            for _ in range(4000):
+                r = statistics.median(rnd.sample(allv, len(v))); lo += r <= m; hi += r >= m
+            kr[t]['p6'] = round(min(1, 2 * min(lo, hi) / 4000), 2)
+        kr['base6'] = stat(allv)
+        kr['base12'] = stat([(mc[i + 12] / mc[i] - 1) * 100 for i in range(len(mc) - 12)])
+        kr['from'] = md_[0][:4]
+    nxt = [{'d': us_eday(y), 'what': 'pres' if y % 4 == 0 else 'mid'} for y in range(Y, Y + 6) if y % 2 == 0 and us_eday(y) > asof]
+    return {'asof': asof, 'from': CY_FROM, 'to': Y - 1, 'years': years, 'after': after,
+            'low': {'after': stat([a for a, b in low]), 'dd': stat([b for a, b in low])},
+            'months': months, 'byYear': by_year, 'base': stat([x for v in fwd.values() for x in v]),
+            'test': [ptest(CY_FROM), ptest(1968)], 'now': now, 'kr': kr, 'next': nxt}
+
+
 HIST = 12   # 지난 달 지도 수(달마다 마지막 거래일)
 
 
@@ -343,6 +488,19 @@ def main():
     if not X['^GSPC']:
         print('S&P500을 못 받아 저장하지 않고 끝'); return
     out = build(X)
+    try:
+        spx = yahoo_long('^GSPC')
+        if not spx or spx[0][0] > f'{CY_FROM}-01-01':
+            raise ValueError('S&P500 1950년 앞 자료가 없음')
+        out['cycle'] = cycle(spx, fred('SPASTT01KRM661N'), out['asof'])
+    except Exception as e:
+        print('정치 사이클 못 셈:', e)
+        try:
+            old = json.load(open('scen.json', encoding='utf-8')).get('cycle')
+            if old:
+                out['cycle'] = old; print('  지난 scen.json의 정치 사이클을 이어 씀', old.get('asof'))
+        except (OSError, ValueError):
+            pass
     out['updated'] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
     with open('scen.json', 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

@@ -694,6 +694,34 @@ class Scen(unittest.TestCase):
             self.assertEqual(h[-1]['n'][c['id']], sum(1 for x in h[-1]['sig'][c['id']] if x[0] == 1))
 
 
+class Cycle(unittest.TestCase):
+    """선거 달력 — 미국 선거일 · 임기 몇 년 차 · 지난 기록 셈(가짜 S&P500: 3년 차만 크게 오름)"""
+    def test_dates(self):
+        import scen
+        self.assertEqual([scen.us_eday(y) for y in (2022, 2024, 2026, 2028, 2030)],
+                         ['2022-11-08', '2024-11-05', '2026-11-03', '2028-11-07', '2030-11-05'])
+        self.assertEqual([scen.cyear(y) for y in (2024, 2025, 2026, 2027, 2028)], [4, 1, 2, 3, 4])
+    def test_cycle(self):
+        import scen, datetime
+        d0, d1 = datetime.date(1948, 12, 31), datetime.date(2026, 11, 27)
+        s, v, d = [], 100.0, d0
+        while d <= d1:
+            if d.weekday() < 5:
+                v *= 1.0008 if scen.cyear(d.year) == 3 else 1.0001   # 3년 차만 크게 오르는 가짜
+                s.append((d.isoformat(), v))
+            d += datetime.timedelta(days=1)
+        C = scen.cycle(s, [], '2026-11-27')
+        avg = [y['all']['avg'] for y in C['years']]
+        self.assertEqual(avg.index(max(avg)), 2)                       # 3년 차가 가장 강함
+        self.assertEqual(C['years'][2]['all']['n'], 19); self.assertEqual(C['years'][2]['second']['n'], 6)
+        self.assertEqual(len(C['months']), 48); self.assertIsNone(C['kr'])
+        self.assertLess(C['test'][0]['p'], 0.05)                       # 해를 섞으면 이만한 차이는 드물다
+        n = C['now']
+        self.assertEqual((n['year'], n['k'], n['second'], n['elec'], n['elecK']), (2026, 2, True, '2026-11-03', 2))
+        self.assertEqual([x['d'] for x in C['next']], ['2028-11-07', '2030-11-05'])
+        self.assertTrue(all(c['what'] in ('pres', 'mid') for c in C['next']))
+
+
 class PreQuote(unittest.TestCase):
     """pre.py — Webull 시세에서 오늘 프리장 거래만 고른다(화면 wbQuote와 같은 셈)"""
     def test_pre(self):

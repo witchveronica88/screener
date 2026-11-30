@@ -616,6 +616,34 @@ details.fold[open]>summary::after{content:'－'}
 .tlh .tlb{height:auto}.tlh .tlb i{background:none;font-style:normal;text-align:center;color:var(--ink3)}
 i.stc{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--bd2);margin-right:5px;vertical-align:.04em;font-style:normal}   /* 시장 상태 색 점 (.sd는 다른 칸 이름이라 겹치지 않게) */
 i.stc.growth{background:var(--up)}i.stc.infl{background:var(--st-hot)}i.stc.slow{background:var(--ink2)}i.stc.dry{background:var(--dn)}
+/* 앞으로 — 선거 달력 (미국 대통령 임기 4년 · 한국 선거) */
+.cyc{font-size:var(--fs-m);font-weight:600;color:var(--ink);line-height:var(--lh);padding:0 0 10px}
+.cyt{font-size:var(--fs-s);font-weight:600;color:var(--ink3);line-height:var(--lh-t);padding:2px 0 4px}
+.cyb{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:5px 0}
+.cyk{font-size:var(--fs-s);font-weight:600;color:var(--ink3);line-height:var(--lh-t)}
+.cyb.on .cyk{color:var(--ink)}.cyk em{font-style:normal;color:var(--on)}
+.cyb .mt{margin:0}.mf.on{background:var(--on)}
+.cyv{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh-t);text-align:right}.cyv small{display:inline-block;margin-left:6px;font-size:var(--fs-s)}
+.cyv b{font-size:var(--fs-m);font-weight:600;color:var(--ink)}.cyv b.g{color:var(--up)}.cyv b.r{color:var(--dn)}
+.cyl{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh);padding:6px 0 12px}
+.cyl i{display:inline-block;width:2px;height:1em;background:var(--ink);vertical-align:-.15em;margin-right:6px}
+.cal{border-top:1px solid var(--s2);padding-top:14px}
+.cle{position:relative;padding:0 0 16px 24px}
+.cle::before{content:'';position:absolute;left:5px;top:1em;bottom:-.2em;border-left:2px solid var(--s3)}
+.cle:last-child{padding-bottom:6px}.cle:last-child::before{display:none}
+.cle>i{position:absolute;left:0;top:.28em;width:12px;height:12px;border-radius:50%;border:2px solid var(--on);background:var(--s1)}
+.cle.now>i{background:var(--on)}
+.clh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;line-height:var(--lh-t)}
+.clh b{font-size:var(--fs-m);font-weight:700;color:var(--ink)}
+.clh span{font-size:var(--fs-s);font-weight:600;color:var(--ink3)}
+.cle .dul{margin-top:4px}.cle .dul li small{white-space:normal}
+.cle .dul b.g{color:var(--up)}.cle .dul b.r{color:var(--dn)}
+/* 임기 48달 — 그달 말에 사면 12개월 뒤 (진할수록 컸음) */
+.cyh{display:grid;grid-template-columns:4.4em repeat(12,minmax(0,1fr));gap:3px;align-items:center;font-size:var(--fs-s);line-height:var(--lh-t);margin-top:4px}
+.cyh>span{font-weight:600;color:var(--ink3)}
+.cyh>i{display:block;height:1.5em;border-radius:3px;background:var(--on)}
+.cyh>i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.cyx{display:flex;justify-content:space-between;margin-left:calc(4.4em + 3px);font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh-t);padding-top:4px}
 .sgr{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--s2);font-size:var(--fs-m);color:var(--ink);line-height:var(--lh)}
 .blk .sgr:first-of-type,.dsec>.sgr:first-of-type{border-top:0}
 .sgr>i{flex-shrink:0;width:1em;text-align:center}
@@ -2715,11 +2743,108 @@ function scTime(S){
   return `<div class="mx"><div class="mxt"><span>지난 1년 흐름</span><span>막대 = 그쪽 신호 비율</span></div>`+
     `<div class="tlh"><span>달</span><span>가장 가까운 상태</span><span class="tlb">${S[S.length-1].scen.map(c=>`<i>${SC_NO[c.id-1]}</i>`).join('')}</span></div>${rows}</div>`;
 }
+/* 앞으로 — 선거 달력 (2026-11-30 사용자: 월가아재가 내년 · 2028년 대선 전 주식시장이 안 좋을 거라 했다, 미국 · 한국 선거로 앞으로 언제쯤 사는 게 좋을지 보고 싶다).
+   위: 임기 몇 년 차에 사면 12개월 뒤가 좋았나(막대) · 아래: 올해부터 다섯 해 — 해마다 임기 몇 년 차 · 그해 선거 · 지난 기록 · 누가 어떻게 보나(scenarios.json views).
+   S&P500 가격(배당 뺌) 1950~ · 한국은 OECD 한국 주가지수(달). 판단을 돕는 지난 기록이고 사고팔라는 신호가 아니다 */
+const CY_NAME={1:'취임한 해',2:'중간선거',3:'대선 전 해',4:'대선'}, CY_YEAR={1:'취임한 해',2:'중간선거 해',3:'대선 전 해',4:'대선 해'};
+const cyOf=y=>(y-1)%4+1;
+const nUp=x=>x.up===x.n?`${x.n}번 모두`:`${x.n}번 가운데 ${x.up}번`;
+const pUp=x=>Math.round(x.up/x.n*100);
+function cyMonths(C,best){   /* 12개월 뒤가 가장 좋았던(나빴던) 달 다섯 — 모두 한 해(임기 몇 년 차)면 그 해와 달 */
+  const m=C.months.map((v,i)=>v&&{c:i+1,a:v[0]}).filter(Boolean).sort((a,b)=>best?b.a-a.a:a.a-b.a).slice(0,5);
+  const ks=new Set(m.map(x=>Math.floor((x.c-1)/12)+1));
+  if(ks.size!==1)return null;
+  const a=m.map(x=>x.a);
+  return {k:[...ks][0],mons:m.map(x=>(x.c-1)%12+1).sort((x,y)=>x-y),lo:Math.min(...a),hi:Math.max(...a)};
+}
+function scCal(){
+  const C=SCN.cycle; if(!C||!C.years||!C.byYear)return '';
+  const now=C.now, Y=now.year, T0=Y-now.k+1, T1=T0+3, base=C.base;
+  const avgs=C.years.map(y=>y.all.avg), hiK=avgs.indexOf(Math.max(...avgs))+1, loK=avgs.indexOf(Math.min(...avgs))+1;
+  const bAv=C.byYear.map(b=>b.avg), bLo=bAv.indexOf(Math.min(...bAv))+1, bHi=bAv.indexOf(Math.max(...bAv))+1;
+  const top=cyMonths(C,true), bot=cyMonths(C,false);
+  const bars=C.byYear.map((b,i)=>{const k=i+1, on=k===now.k;
+    return `<div class="cyb${on?' on':''}"><span class="cyk">${k}년 차${on?' <em>지금</em>':''}</span>`+
+      `${meter(b.avg,0,20,{fill:1,cls:on?'on':'',mark:base.avg})}<span class="cyv"><b class="${sc(b.avg)}">${sg(b.avg)}</b><small>오름 ${pUp(b)}%</small></span></div>`;}).join('');
+  const usLab={pres:'미국 대통령 선거',mid:'미국 중간선거'};
+  const krS=t=>C.kr&&C.kr[t];
+  const ev=yy=>{   /* 그해 선거 — 미국(scen.py가 셈) · 한국(scenarios.json calendar) */
+    const out=[];
+    (SCD.calendar||[]).filter(e=>+e.d.slice(0,4)===yy).forEach(e=>{const k=krS(e.kr), b=C.kr&&C.kr.base6;
+      out.push(`<b>${e.d.length>7?md(e.d):`${+e.d.slice(5,7)}월`} ${e.what}</b>`+(e.note?` <small>(${e.note})</small>`:''));
+      if(k&&b)out.push(`한국 주가: 선거 뒤 6개월 ${nUp(k.a6)} 올랐습니다(가운데 ${sg(k.a6.med)} · 아무 때는 오름 ${pUp(b)}%)${k.p6>0.1?' — 우연과 구별하기 어렵습니다':''}`);});
+    (C.next||[]).filter(e=>+e.d.slice(0,4)===yy).forEach(e=>out.push(`<b>${md(e.d)} ${usLab[e.what]}</b>`));
+    if(cyOf(yy)===1&&yy>Y)out.push('<b>1/20 대통령 취임</b>');
+    return out;
+  };
+  const row=yy=>{const k=cyOf(yy), y=C.years[k-1], inT=yy<=T1, isNow=yy===Y, L=[];
+    if(isNow){
+      L.push(`올해 지금까지 S&P500 <b class="${sc(now.ytd)}">${sg(now.ytd)}</b>`);
+      if(now.elec&&+now.elec.slice(0,4)===Y){const a=C.after[String(now.elecK)];
+        L.push(`${md(now.elec)} ${now.elecK===4?'대통령 선거':'중간선거'}가 지났습니다 — S&P500은 선거날보다 <b class="${sc(now.since)}">${sg(now.since)}</b>`);
+        if(a)L.push(`지난 기록: 선거날에서 1년 뒤 ${nUp(a.all)} 올랐습니다(평균 ${sg(a.all.avg)} · ${a.all.min>0?'가장 적게 오른 때도':'가장 나쁜 때'} ${sg(a.all.min)})`+
+          (now.second&&a.second?` · 두 번째 임기만 보면 ${nUp(a.second)} · 평균 ${sg(a.second.avg)}`:''));
+      } else L.push(`지난 기록: 그해(1월 → 12월) ${nUp(y.all)} 올랐습니다(평균 ${sg(y.all.avg)})`+(now.second&&y.second?` · 두 번째 임기만 보면 ${nUp(y.second)} · 평균 ${sg(y.second.avg)}`:''));
+    } else {
+      const sub=inT&&now.second?['두 번째 임기',y.second]:!inT&&now.second?['첫 임기',y.first]:null;
+      L.push(`지난 기록: 그해(1월 → 12월) ${nUp(y.all)} 올랐습니다(평균 ${sg(y.all.avg)}${k===hiK?' — 네 해 가운데 가장 강함':k===loK?' — 네 해 가운데 가장 약함':''})`+
+        (sub&&sub[1]?` · ${sub[0]}만 보면 ${nUp(sub[1])} · 평균 ${sg(sub[1].avg)}${sub[1].min<-20?`(가장 나쁜 해 ${sg(sub[1].min)})`:''}`:''));
+    }
+    if(top&&top.k===k)L.push(`${!isNow&&k===loK?'그해가 약했던 만큼 ':''}이해 ${top.mons.join(' · ')}월 말에 사면 12개월 뒤는 가장 좋았습니다(평균 ${sg(top.lo)} ~ ${sg(top.hi)})`);
+    if(bot&&bot.k===k)L.push(`이해 ${bot.mons.join(' · ')}월 말에 사면 12개월 뒤가 가장 약했습니다(평균 ${sg(bot.lo)} ~ ${sg(bot.hi)})`);
+    if(k===2&&C.low&&C.low.after&&!isNow)L.push(`중간선거 해에 가장 낮았던 날에서 1년 뒤 ${nUp(C.low.after)} 올랐습니다(평균 ${sg(C.low.after.avg)} · 그 전 고점보다 가운데 ${sg(C.low.dd.med)} 빠진 뒤 — 지나고 나서야 아는 날)`);
+    (SCD.views||[]).filter(v=>yy>=v.from&&yy<=v.to).forEach(v=>L.push(`<b>${v.who}</b>(${md(v.date)}): ${v.text}`));
+    return `<div class="cle${isNow?' now':''}"><i></i><div class="clh"><b>${isNow?'지금 · ':''}${yy}년</b><span>임기 ${k}년 차 — ${CY_NAME[k]}</span></div>${ul([...ev(yy),...L])}</div>`;};
+  const yrsOf=k=>[0,1,2,3,4].map(i=>Y+i).filter(yy=>cyOf(yy)===k).join(' · ');
+  return `<div class="mx"><div class="mxt"><span>앞으로 — 선거 달력</span><span>미국 대통령 임기 4년 · S&P500 ${C.from}~${C.to}</span></div>`+
+    `<div class="cyc">지난 기록으로는 ${CY_YEAR[bHi]}(${yrsOf(bHi)})에 사면 1년 뒤가 가장 좋았고, ${CY_YEAR[bLo]}(${yrsOf(bLo)})가 가장 약했습니다.</div>`+
+    `<div class="cyt">임기 몇 년 차에 사면 12개월 뒤가 좋았나</div>${bars}`+
+    `<div class="cyl"><i></i>아무 때나 사면 ${sg(base.avg)}(오름 ${pUp(base)}%)</div>`+
+    `<div class="cal">${[0,1,2,3,4].map(i=>row(Y+i)).join('')}</div></div>`;
+}
+/* 정치 사이클 — 지난 기록(접는 칸) */
+function scCycFold(){
+  const C=SCN.cycle; if(!C||!C.years)return '';
+  const now=C.now, r=(t,x)=>x?`<small>${t} ${nUp(x)} 오름 · 평균 ${sg(x.avg)} · 가운데 ${sg(x.med)} · 가장 나쁜 해 ${sg(x.min)}</small>`:'';
+  const yrs=C.years.map(y=>`<div class="sgr"><div><b>${y.k}년 차 — ${CY_NAME[y.k]}</b>${r(`${C.from}~${C.to}`,y.all)}${r('두 번째 임기',y.second)}${r('첫 임기',y.first)}${r(`1929~1967`,y.old)}`+
+    `${y.k>=3&&y.secondYears.length?`<small>두 번째 임기의 ${y.k}년 차: ${y.secondYears.map(([a,b])=>`${a} ${sg(b)}`).join(' · ')}</small>`:''}</div></div>`).join('');
+  const ms=C.months.filter(Boolean).map(v=>v[0]), lo=Math.min(...ms), hi=Math.max(...ms), cm=Math.floor(now.k-1)*12+(+C.asof.slice(5,7));
+  const heat=`<div class="cyh">${[1,2,3,4].map(k=>`<span>${k}년 차</span>`+Array.from({length:12},(_,j)=>{const c=(k-1)*12+j+1, v=C.months[c-1];
+    return `<i${c===cm?' class="cur"':''} style="opacity:${v?(0.12+0.88*(v[0]-lo)/(hi-lo)).toFixed(2):0}" title="${k}년 차 ${j+1}월 ${v?sg(v[0]):''}"></i>`;}).join('')).join('')}</div>`+
+    `<div class="cyx"><span>1월</span><span>6월</span><span>12월</span></div>`;
+  const aft=['2','4'].map(k=>{const a=C.after[k];return a?`<div class="sgr"><div><b>${k==='2'?'중간선거날':'대통령 선거날'} → 1년 뒤</b>${r('모든 임기',a.all)}${r('두 번째 임기',a.second)}${r('첫 임기',a.first)}</div></div>`:'';}).join('')+
+    (C.low&&C.low.after?`<div class="sgr"><div><b>중간선거 해에 가장 낮았던 날 → 1년 뒤</b><small>${nUp(C.low.after)} 오름 · 평균 ${sg(C.low.after.avg)} · 가장 적게 ${sg(C.low.after.min)}</small><small>그날까지 그 전 고점보다 가운데 ${sg(C.low.dd.med)} · 가장 깊게 ${sg(C.low.dd.min)} 빠졌습니다 — 지나고 나서야 아는 날이라 그날 사기는 어렵습니다</small></div></div>`:'');
+  const KN={pres:'대통령 선거',gen:'국회의원 선거',local:'지방선거'};
+  const kr=C.kr?['pres','gen','local'].map(t=>{const k=C.kr[t], q=x=>x?`가운데 ${sg(x.med)} · 오름 ${x.up}/${x.n}`:'—';
+    return `<div class="sgr"><div><b>${KN[t]}</b><small>선거 전 6개월 ${q(k.b6)}</small><small>선거 뒤 6개월 ${q(k.a6)} · 선거 뒤 12개월 ${q(k.a12)}</small>`+
+      `<small>선거 뒤 6개월 해마다: ${k.rows.filter(x=>x[2]!=null).map(x=>`${x[0].slice(0,4)} ${sg(x[2])}`).join(' · ')}</small>`+
+      `<small>아무 달 n개를 뽑았을 때와 다를 확률로 보면 ${k.p6>0.1?'우연과 구별하기 어렵습니다':'우연이라 보기 어렵습니다'} (p ${k.p6})</small></div></div>`;}).join('')+
+    `<div class="sgr"><div><b>아무 때(${C.kr.from}~)</b><small>6개월 ${`가운데 ${sg(C.kr.base6.med)} · 오름 ${pUp(C.kr.base6)}%`} · 12개월 가운데 ${sg(C.kr.base12.med)} · 오름 ${pUp(C.kr.base12)}%</small></div></div>`:'';
+  const t0=C.test[0], t1=C.test[1];
+  return dsec('scy','정치 사이클 — 지난 기록',
+    blk(`해마다 S&P500 <small>(1월 → 12월)</small>`,yrs)+
+    blk('그달 말에 사면 12개월 뒤 <small>(진할수록 컸음 · 테두리 = 지금)</small>',heat+ul([`가장 옅음 ${sg(lo)} · 가장 진함 ${sg(hi)} · ${C.from}년부터 달마다 마지막 종가로 셈(이번 달은 아직 끝나지 않아 뺌)`]))+
+    blk('선거날 뒤',aft)+
+    (kr?blk(`한국 선거 앞뒤 한국 주가 <small>(선거가 든 달 기준)</small>`,kr):'')+
+    blk('우연인가',ul([
+      `해의 순서를 마구 섞었을 때 3년 차 − 2년 차 차이(${sg(t0.d).replace('%','%p')})가 이만큼 이상 나올 확률은 ${(t0.p*100).toFixed(1)}%입니다(${t0.from}~${t0.to}) — 우연이라 보기 어렵습니다`,
+      `이 경향이 책으로 알려진(1967) 뒤인 ${t1.from}~${t1.to}에도 ${sg(t1.d).replace('%','%p')} · ${(t1.p*100).toFixed(1)}%로 이어졌습니다`,
+      `1929~1967(대공황 · 전쟁 포함)에는 3년 차가 평균 ${sg(C.years[2].old.avg)}(${nUp(C.years[2].old)} 오름)로 약했습니다`,
+      `두 번째 임기(${C.years[2].second.n}번)는 3년 차가 평균 ${sg(C.years[2].second.avg)}로 첫 임기(${sg(C.years[2].first.avg)})보다 약했고, 대선 해는 평균 ${sg(C.years[3].second.avg)}(첫 임기 ${sg(C.years[3].first.avg)})였습니다 — 다시 나올 수 없는 대통령은 대선 전에 경기를 띄울 까닭이 약하다는 풀이가 있지만, 몇 번 안 돼 확실하지 않습니다`]))+
+    blk('읽는 법',ul([
+      'S&P500 가격 지수(배당 뺌) · 해마다는 앞 해 마지막 종가 → 그해 마지막 종가',
+      '임기 몇 년 차: 대선이 있는 해가 4년 차, 다음 해(취임)가 1년 차, 그다음이 2년 차(중간선거) · 3년 차(대선 전 해)입니다',
+      '두 번째 임기: 다시 뽑힌 대통령의 임기(1951년 연임 제한 뒤 — 다음 대선에 못 나옴). 지금 임기(2025~2028)도 두 번째 임기입니다',
+      '한국: OECD 한국 주가지수(달 평균 · FRED) — 직선 대통령 선거(1987~) · 국회의원 선거 · 지방선거',
+      '앞으로 한국 선거 날짜: 공직선거법대로면 대통령은 임기 끝나기 70일 전, 국회의원은 50일 전, 지방선거는 30일 전 뒤의 첫 수요일입니다(공휴일 앞뒤면 한 주 미룸). 날짜는 선관위가 공고하고, 대통령 선거는 개헌 논의로 바뀔 수 있습니다',
+      '지난 기록이 앞날을 정하지 않습니다. 정치 사이클은 경향일 뿐이고 금리 · 경기 · 지금 시장 상태가 더 크게 움직일 수 있습니다. 옐로우닷 · 옐로우업다운 계산과 상관없고 사고팔라는 신호가 아닙니다']))
+  );
+}
 function scnBody(){
   if(!SCN||!SCD)return `<div class="dstamp">${SCN===false||SCD===false?'시나리오 자료가 아직 없습니다. 다음 종가 수집(한국 아침 6시 16분쯤 · 서머타임 5시 16분쯤) 때 만들어집니다.':'시나리오 자료를 불러오는 중입니다.'}</div>`;
   const S=scSnaps();
-  return `<div class="dhead1">${scHead(S)}</div>`+scMap(S)+scTime(S)+
-    dsec('scw',`월가아재 전망 <small>(${md(SCD.wolga.date)})</small>`,ul(SCD.wolga.lines))+
+  return `<div class="dhead1">${scHead(S)}</div>`+scMap(S)+scTime(S)+scCal()+
+    dsec('scw',`월가아재 전망 <small>(${md(SCD.wolga.date)})</small>`,ul(SCD.wolga.lines))+scCycFold()+
     dsec('scc','시나리오를 보는 법',ul(SCD.common))+
     dsec('scp','포트폴리오 규칙과 닿는 것',ul([...SCD.rules,`계좌: ${SCD.accounts}`]))+
     dsec('scn','지금 숫자',SCN.nums.map(r=>`<div class="sgr"><div><b>${r.name}</b> <small style="display:inline">${r.date}</small><small>지금 <b>${r.now}</b> · 3개월 전 ${r.p3} · 1년 전 ${r.p12}</small></div></div>`).join(''))+
