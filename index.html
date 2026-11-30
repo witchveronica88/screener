@@ -85,7 +85,7 @@ input,select,button{font-family:inherit}
 /* ── 필터 ── */
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-#tabs,#vDesk .tabs{flex-wrap:wrap;overflow:visible}   /* 시나리오 칩은 옆으로 숨기지 않고 줄을 바꾼다 — 긴 목록은 위 몇 개만(SC_TOP) */
+#tabs,#vDesk .tabs,#vScn .tabs{flex-wrap:wrap;overflow:visible}   /* 시나리오 칩은 옆으로 숨기지 않고 줄을 바꾼다 — 긴 목록은 위 몇 개만(SC_TOP) */
 .tab.more{border-style:dashed}
 .tab{background:transparent;border:1px solid var(--bd);color:var(--ink3);border-radius:20px;
      padding:6px 13px;font-size:var(--fs-s);white-space:nowrap;cursor:pointer}
@@ -548,12 +548,13 @@ details.fold[open]>summary::after{content:'－'}
 .mmt{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:var(--fs-s);color:var(--ink3);font-weight:600;padding:0 6px 10px}
 .mmt span+span{font-weight:400}
 /* 달 넘기기 — ◀ 앞 달 · 고른 달 · 다음 달 ▶ */
-.mms{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 6px 14px}
+.mms{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:0 6px 14px}
 .mms b{font-size:var(--fs-m);font-weight:600;color:var(--ink);line-height:var(--lh-t);text-align:center;min-width:7.5em}
 .mms b small{font-size:var(--fs-s);font-weight:400;color:var(--ink3);white-space:nowrap}
 .mms button{font:inherit;font-size:var(--fs-s);line-height:1;color:var(--ink);background:var(--s1);border:1px solid var(--ink2);border-radius:999px;
   min-width:2.8em;height:2.4em;padding:0 10px;cursor:pointer;flex-shrink:0}
 .mms button:disabled{opacity:.35;cursor:default}
+.mms button.nw{min-width:0;padding:0 12px}
 .mmg{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"a . b" "d c e" ". f .";gap:20px 8px;align-items:center}
 .mm.nar .mmg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"c c" "a b" "d e" "f f"}
 .mm.nar .mmn[data-sc="5"]{justify-self:center;width:calc(50% - 4px)}
@@ -645,11 +646,13 @@ i.stc.growth{background:var(--up)}i.stc.infl{background:var(--st-hot)}i.stc.slow
 .cyl{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh);padding:6px 0 12px}
 .cyl i{display:inline-block;width:2px;height:1em;background:var(--ink);vertical-align:-.15em;margin-right:6px}
 .cal{padding-top:4px}
-.cle{position:relative;padding:0 0 16px 24px}
+.cle{position:relative;padding:0 0 12px 24px}
+.cle>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:2px 0 4px}.cle>summary::-webkit-details-marker{display:none}
+.cle>summary .clh{flex:1;min-width:0}.cle>summary::after{content:'＋';font-size:var(--fs-s);color:var(--ink3);flex-shrink:0}.cle[open]>summary::after{content:'－'}
 .cle::before{content:'';position:absolute;left:5px;top:1em;bottom:-.2em;border-left:2px solid var(--s3)}
-.cle:last-child{padding-bottom:6px}.cle:last-child::before{display:none}
-.cle>i{position:absolute;left:0;top:.28em;width:12px;height:12px;border-radius:50%;border:2px solid var(--on);background:var(--s1)}
-.cle.now>i{background:var(--on)}
+.cle:last-child{padding-bottom:4px}.cle:last-child::before{display:none}
+.cle>summary>i{position:absolute;left:0;top:.42em;width:12px;height:12px;border-radius:50%;border:2px solid var(--on);background:var(--s1)}
+.cle.now>summary>i{background:var(--on)}
 .clh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;line-height:var(--lh-t)}
 .clh b{font-size:var(--fs-m);font-weight:700;color:var(--ink)}
 .clh span{font-size:var(--fs-s);font-weight:600;color:var(--ink3)}
@@ -2690,7 +2693,8 @@ function scMap(S){
       `${scDots(c.sig)}<div class="mmv"><b>${c.n}/${c.of}</b>${c.ago!=null?` <small>${prevL} ${c.ago}${ar?` <i class="ar">${ar}</i>`:''}</small>`:''}</div>`+
       `${m?`<div class="mmv">메모 ${m}</div>`:''}</div>`;};
   const stp=S.length>1?`<div class="mms"><button type="button" data-step="-1" aria-label="앞 달 지도"${i===0?' disabled':''}>◀</button>`+
-    `<b>${scLab(x)} <small>${md(x.d)}</small></b><button type="button" data-step="1" aria-label="다음 달 지도"${i===S.length-1?' disabled':''}>▶</button></div>`:'';
+    `<b>${scLab(x)} <small>${md(x.d)}</small></b><button type="button" data-step="1" aria-label="다음 달 지도"${i===S.length-1?' disabled':''}>▶</button>`+
+    `${x.now?'':'<button type="button" class="nw" data-step="now">지금으로</button>'}</div>`:'';
   return `<div class="mm" id="mm"><svg class="mml" aria-hidden="true"></svg><div class="mmt"><span>시나리오 지도</span><span>선 굵기 = 그쪽 신호 비율</span></div>${stp}`+
     `<div class="mmg"><div class="mmc${SCB==='now'?' sel':''}" data-sc="now" style="grid-area:c"><small>${x.now?'지금':scLab(x)}</small>`+
     `<b>${st?(st.top.length?st.top.map(scName).join(' · '):'뚜렷한 상태 없음'):'자료 모자람'}</b></div>`+
@@ -2737,7 +2741,8 @@ function mmLines(){
   /* 칸이 좁으면(글자를 키웠거나 화면이 좁을 때) '지금'을 맨 위에, 시나리오는 아래 두 줄로 */
   const nar=(m.clientWidth-20)/3<7*parseFloat(getComputedStyle(h||m).fontSize);
   if(m.classList.contains('nar')!==nar)m.classList.toggle('nar',nar);
-  const R0=m.getBoundingClientRect(), mid=e=>{const r=e.getBoundingClientRect();return [r.left-R0.left+r.width/2,r.top-R0.top+r.height/2];};
+  const B0=m.getBoundingClientRect(), R0={left:B0.left+m.clientLeft,top:B0.top+m.clientTop,width:m.clientWidth,height:m.clientHeight};   /* 테두리 안쪽 기준(그림이 칸보다 넓어지지 않게) */
+  const mid=e=>{const r=e.getBoundingClientRect();return [r.left-R0.left+r.width/2,r.top-R0.top+r.height/2];};
   const [cx,cy]=mid(c);
   svg.setAttribute('width',R0.width);svg.setAttribute('height',R0.height);svg.setAttribute('viewBox',`0 0 ${R0.width} ${R0.height}`);
   const cb=c.getBoundingClientRect(), y0=cb.bottom-R0.top, f=v=>v.toFixed(1);
@@ -2778,6 +2783,17 @@ function cyMonths(C,best){   /* 12개월 뒤가 가장 좋았던(나빴던) 달 
    지난 임기들의 길을 겹쳐 가운데 · 범위로 그리고, 이번처럼 두 번째 임기에서 출발한 길(점선) · 올해 실제 길 · 선거 · 누가 안 좋다고 본 때(빗금)를 얹는다.
    아래에 임기 몇 년 차에 사면 12개월 뒤가 좋았나 막대. 그림은 칸 폭을 잰 뒤 그린다(flowDraw · mmLines와 같이) */
 const fyM=(d,Y)=>(+d.slice(0,4)-Y)*12+(+d.slice(5,7)-1)+(d.length>7?+d.slice(8,10):15)/31;   /* 올해 1월 1일 = 0, 달 단위 */
+function scFlowHead(){   /* 앞으로 탭 결론 — 같은 때 출발한 길이 대선 무렵까지 얼마나 · 그 뒤 쉬어 간 해 */
+  const C=SCN.cycle; if(!C||!C.flow)return '정치 사이클 자료가 아직 없습니다. 다음 종가 수집 때 만들어집니다.';
+  const F=C.flow, now=C.now, Y=now.year, B=F.band, mA=+C.asof.slice(5,7), hOf=d=>Math.max(0,Math.min(B.length-1,(+d.slice(0,4)-Y)*12+(+d.slice(5,7))-mA));
+  const med=h=>B[h]&&B[h][2];
+  const pe=(C.next||[]).find(e=>e.what==='pres'), hE=pe?hOf(pe.d):null;
+  const hy=yy=>hOf(`${yy}-12-31`), inc=[1,2,3,4].map(i=>({yy:Y+i,v:med(hy(Y+i))-med(i===1?0:hy(Y+i-1))}));
+  const mx=Math.max(...inc.map(x=>x.v)), quiet=inc.filter(x=>x.v<mx/3);
+  const up=hE!=null?`${pe.d.slice(0,4)}년 대선 무렵까지 가운데 ${sg(med(hE))} 올랐`:`4년 뒤까지 가운데 ${sg(med(B.length-1))} 올랐`;
+  return `지난 ${F.n}번, 지금 같은 때(${CY_YEAR[now.k]} ${mA}월 말)에서 출발한 길은 ${up}`+
+    (quiet.length?`고, 그 뒤 ${quiet.map(x=>`${CY_YEAR[cyOf(x.yy)]}(${x.yy})`).join(' · ')}에는 쉬어 갔습니다.`:'습니다.');
+}
 function scFlow(){
   const C=SCN.cycle; if(!C||!C.flow||!C.byYear)return '';
   const F=C.flow, now=C.now, Y=now.year, B=F.band, mA=+C.asof.slice(5,7), hOf=d=>Math.max(0,Math.min(B.length-1,(+d.slice(0,4)-Y)*12+(+d.slice(5,7))-mA));
@@ -2786,9 +2802,6 @@ function scFlow(){
   const pe=(C.next||[]).find(e=>e.what==='pres'), hE=pe?hOf(pe.d):null;
   const hy=yy=>hOf(`${yy}-12-31`), inc=[1,2,3,4].map(i=>({yy:Y+i,v:med(hy(Y+i))-med(i===1?0:hy(Y+i-1))}));
   const mx=Math.max(...inc.map(x=>x.v)), quiet=inc.filter(x=>x.v<mx/3);
-  const up=hE!=null?`${pe.d.slice(0,4)}년 대선 무렵까지 가운데 ${sg(med(hE))} 올랐`:`4년 뒤까지 가운데 ${sg(med(B.length-1))} 올랐`;
-  const t=`지난 ${F.n}번, 지금 같은 때(${CY_YEAR[now.k]} ${mA}월 말)에서 출발한 길은 ${up}`+
-    (quiet.length?`고, 그 뒤 ${quiet.map(x=>`${CY_YEAR[cyOf(x.yy)]}(${x.yy})`).join(' · ')}에는 쉬어 갔습니다.`:'습니다.');
   const w=F.worst, notes=[];
   if(F.nSec>=3&&hE!=null&&sec(hE)!=null)notes.push(`이번처럼 두 번째 임기에서 출발한 ${F.nSec}번은 ${sec(hE)<med(hE)?'더 약했습니다':'비슷했습니다'}(대선 무렵 가운데 ${sg(sec(hE))} · 점선)`);
   if(w)notes.push(`가장 나빴던 길은 ${w.start.slice(0,4)}년 ${+w.start.slice(5,7)}월에 출발해 ${w.at.slice(0,4)}년 ${+w.at.slice(5,7)}월 ${sg(w.v)}까지 빠졌습니다`);
@@ -2802,7 +2815,6 @@ function scFlow(){
   const strip=[0,1,2,3,4].map(i=>{const yy=Y+i;return `<span${i===0?' class="on"':''}><b>${yy}</b>${cyOf(yy)}년 차</span>`;}).join('');
   const views=(SCD.views||[]);
   return `<div class="mx"><div class="mxt"><span>앞으로 큰 흐름 — 정치 사이클</span><span>S&P500 · 지금 = 0%</span></div>`+
-    `<div class="cyc">${t}</div>`+
     `<div class="flc" id="flc"><svg class="fls" aria-hidden="true"></svg></div><div class="fly" id="fly">${strip}</div>`+
     `<div class="fll"><span><i class="l"></i>지난 ${F.n}번 가운데 길</span><span><i class="b"></i>절반이 든 범위</span><span><i class="b o"></i>열에 여덟이 든 범위</span>`+
     (F.nSec>=3?`<span><i class="l d"></i>두 번째 임기 ${F.nSec}번 가운데</span>`:'')+`<span><i class="l k"></i>올해 실제</span>`+
@@ -2881,7 +2893,8 @@ function scCal(){
     if(top&&top.k===k)L.push(`${!isNow&&k===loK?'그해가 약했던 만큼 ':''}이해 ${top.mons.join(' · ')}월 말에 사면 12개월 뒤가 가장 좋았습니다(평균 ${sg(top.lo)} ~ ${sg(top.hi)})`);
     if(bot&&bot.k===k)L.push(`이해 ${bot.mons.join(' · ')}월 말에 사면 12개월 뒤가 가장 약했습니다(평균 ${sg(bot.lo)} ~ ${sg(bot.hi)})`);
     (SCD.views||[]).filter(v=>yy>=v.from&&yy<=v.to).forEach(v=>L.push(`<b>${v.who}</b>(${md(v.date)}): ${v.text}`));
-    return `<div class="cle${isNow?' now':''}"><i></i><div class="clh"><b>${isNow?'지금 · ':''}${yy}년</b><span>임기 ${k}년 차 — ${CY_NAME[k]}</span></div>${ul([...ev(yy),...L])}</div>`;};
+    const op=CALOPEN[yy]!=null?CALOPEN[yy]:isNow;
+    return `<details class="cle${isNow?' now':''}" data-y="${yy}"${op?' open':''}><summary><i></i><div class="clh"><b>${isNow?'지금 · ':''}${yy}년</b><span>임기 ${k}년 차 — ${CY_NAME[k]}</span></div></summary>${ul([...ev(yy),...L])}</details>`;};
   return `<div class="mx"><div class="mxt"><span>선거 달력</span><span>그해 지난 기록 · S&P500 ${C.from}~${C.to}</span></div>`+
     `<div class="cal">${[0,1,2,3,4].map(i=>row(Y+i)).join('')}</div></div>`;
 }
@@ -2923,23 +2936,43 @@ function scCycFold(){
       '지난 기록이 앞날을 정하지 않습니다. 정치 사이클은 경향일 뿐이고 금리 · 경기 · 지금 시장 상태가 더 크게 움직일 수 있습니다. 옐로우닷 · 옐로우업다운 계산과 상관없고 사고팔라는 신호가 아닙니다']))
   );
 }
+/* 시나리오 탭 안 알약 탭 (2026-11-30 사용자: 아래로 너무 길어지지 않게 알약 탭으로 구분) — 탭마다 결론 한 줄 + 그 탭의 칸 + 그 탭에 닿는 접는 칸 */
+const SCT_LIST=[['now','지금'],['year','지난 1년'],['next','앞으로']];
+let SCT='now';
+const CALOPEN={};   /* 선거 달력 해마다 펼침(누른 대로 기억 · 처음엔 지금 해만) */
+function scYearHead(S){   /* 지난 1년 결론 — 가장 자주 가까웠던 상태 · 가장 가까운 상태가 바뀐 횟수 */
+  const past=S.filter(x=>!x.now), cnt={}; let none=0, ch=0;
+  past.forEach(x=>{const t=x.state&&x.state.top.length?x.state.top:null; if(!t){none++;return;} t.forEach(k=>cnt[k]=(cnt[k]||0)+1);});
+  for(let i=1;i<S.length;i++){const a=S[i-1].state, b=S[i].state, A=a&&a.top||[], B=b&&b.top||[];
+    if(!(A.length===0&&B.length===0)&&!A.some(k=>B.includes(k)))ch++;}
+  const ord=Object.entries(cnt).sort((a,b)=>b[1]-a[1]); if(!ord.length)return `지난 ${past.length}달 말에는 뚜렷하게 가까운 시장 상태가 없었습니다.`;
+  const mx=ord[0][1], tops=ord.filter(x=>x[1]===mx).map(x=>`'${scName(x[0])}'`);
+  return `지난 ${past.length}달 말 가운데 ${tops.join(' · ')}에 가장 자주 가까웠고(${mx}번), 가장 가까운 상태가 ${ch}번 바뀌어 ${ch>=past.length/2?'한 상태가 오래 이어지지 않았습니다':'한 상태가 이어진 때가 많았습니다'}.`+
+    (none?` 뚜렷한 상태가 없던 달은 ${none}번입니다.`:'');
+}
 function scnBody(){
   if(!SCN||!SCD)return `<div class="dstamp">${SCN===false||SCD===false?'시나리오 자료가 아직 없습니다. 다음 종가 수집(한국 아침 6시 16분쯤 · 서머타임 5시 16분쯤) 때 만들어집니다.':'시나리오 자료를 불러오는 중입니다.'}</div>`;
   const S=scSnaps();
-  return `<div class="dhead1">${scHead(S)}</div>`+scMap(S)+scTime(S)+scFlow()+scCal()+
-    dsec('scw',`월가아재 전망 <small>(${md(SCD.wolga.date)})</small>`,ul(SCD.wolga.lines))+scCycFold()+
+  if(SCT==='year')return S.length<2?'<div class="dstamp">지난 달 지도가 아직 없습니다. 다음 종가 수집 때 만들어집니다.</div>':
+    `<div class="dhead1">${scYearHead(S)}</div>`+scTime(S)+
+    dsec('sct','지난 1년 기준',ul([
+      '달마다 마지막 거래일의 지도를 그때 이미 나와 있던 자료로 다시 셉니다 — 물가는 관측 달 뒤 약 2달, 고용은 5주, 생산성 · GDP는 4달 뒤에 나와서 그만큼 늦춰 셉니다',
+      '막대 높이는 그 시나리오의 맞는 신호 비율이고, 진하기는 지도 칸 테두리와 같습니다 — 절반 넘음 진하게 · 30% 넘음 중간 · 그 아래 옅게',
+      '줄을 누르면 지금 탭의 그 달 지도로 갑니다. 지도의 작은 숫자는 앞 달 말에 맞던 신호 수이고, 지금은 지난달 말과 견줍니다',
+      '가장 가까운 상태가 바뀐 횟수: 앞 달 말과 가장 가까운 상태가 하나도 겹치지 않은 달의 수(지금 포함)',
+      '하이일드 스프레드는 FRED가 최근 3년치만 줘서, 지난 달 지도의 \'3년 중 낮은 쪽 1/4\'은 그때까지 받은 기간(2023년 11월부터)으로 셉니다']));
+  if(SCT==='next')return `<div class="dhead1">${scFlowHead()}</div>`+scFlow()+scCal()+
+    dsec('scw',`월가아재 전망 <small>(${md(SCD.wolga.date)})</small>`,ul(SCD.wolga.lines))+scCycFold();
+  return `<div class="dhead1">${scHead(S)}</div>`+scMap(S)+
     dsec('scc','시나리오를 보는 법',ul(SCD.common))+
     dsec('scp','포트폴리오 규칙과 닿는 것',ul([...SCD.rules,`계좌: ${SCD.accounts}`]))+
     dsec('scn','지금 숫자',SCN.nums.map(r=>`<div class="sgr"><div><b>${r.name}</b> <small style="display:inline">${r.date}</small><small>지금 <b>${r.now}</b> · 3개월 전 ${r.p3} · 1년 전 ${r.p12}</small></div></div>`).join(''))+
     dsec('scb','점검판 기준',ul([
       '판단을 돕는 화면이고 사고팔라는 신호가 아닙니다. 옐로우닷 · 옐로우업다운 계산과는 상관없습니다',
       '<b>●</b> 그 시나리오 쪽 · <b>○</b> 반대 쪽 · <b>–</b> 아직 애매하거나 자료가 없음. 시나리오마다 ●의 수를 셉니다(신호 수가 시나리오마다 달라 수만 견주지 않습니다)',
-      '지도의 칸을 누르면 아래에 그 칸의 가지가 펼쳐집니다 — 가운데는 그 달의 시장 상태, ①~⑤는 신호 · 사용자 생각 · 우리 계좌입니다',
+      '지도의 칸을 누르면 아래에 그 칸의 가지가 펼쳐집니다 — 가운데는 그 달의 시장 상태, ①~⑤는 신호 · 사용자 생각 · 우리 계좌입니다. ◀ ▶로 지난 12달 말 지도를 넘겨 봅니다(기준은 지난 1년 탭)',
       '갈림길(\'이게 바뀌면 더 가까워집니다\'): 아직 ●가 아닌 신호를 –(기준에 가까운 쪽) → ○(반대 쪽) → 자료 없음 차례로 두고, ●가 되려면 무엇이 바뀌어야 하는지 적었습니다',
       '3개월은 91일 전, 한 달은 30일 전 값과 견줍니다. 고점은 받은 자료 전체에서 가장 높은 종가입니다',
-      '지난 1년 흐름의 막대 높이는 그 시나리오의 맞는 신호 비율이고, 진하기는 지도 칸 테두리와 같습니다 — 절반 넘음 진하게 · 30% 넘음 중간 · 그 아래 옅게',
-      '지난 달 지도(◀ ▶ · 지난 1년 흐름)는 달마다 마지막 거래일에, 그때 이미 나와 있던 자료로 다시 셉니다 — 물가는 관측 달 뒤 약 2달, 고용은 5주, 생산성 · GDP는 4달 뒤에 나와서 그만큼 늦춰 셉니다. 칸의 작은 숫자는 앞 달 말에 맞던 신호 수이고, 지금은 지난달 말과 견줍니다',
-      '하이일드 스프레드는 FRED가 최근 3년치만 줘서, 지난 달 지도의 \'3년 중 낮은 쪽 1/4\'은 그때까지 받은 기간(2023년 11월부터)으로 셉니다',
       '지금 시장 상태: 한 달 새 값이 ±1%(10년 금리는 ±0.1%p) 안이면 그대로로 보고, 세 가지 모습 가운데 두 가지 넘게 맞는 상태를 고릅니다. 같은 수면 모두 적습니다',
       '③의 \'금리가 오르는데 달러가 약해짐\'은 ①과 가르는 신호입니다 — 둘 다 금리가 오르지만, 보통은 금리가 오르면 달러도 강해집니다',
       '⑤ 돈이 마름은 지금 시장 상태의 \'시장에 돈이 마름\'을 짧은 충격으로 따로 센 것이고, 부도 걱정 급증은 상황판 빨간 점과 같은 기준(LQD가 IEF보다 2주 수익이 1.7%p 넘게 뒤처짐)입니다',
@@ -2952,17 +2985,25 @@ function scnBody(){
 function renderScn(){
   const el=document.getElementById('vScn'); if(!el)return;
   el.querySelectorAll('.dsec').forEach(x=>DOPEN[x.dataset.s]=x.open);
-  el.innerHTML=(SCN?`<div class="dstamp"><b>${md(SCN.asof)}</b> 미국 종가 기준 · 물가 · 고용 · 성장은 발표된 마지막 달 · 분기</div>`:'')+scnBody();
+  el.querySelectorAll('details.cle').forEach(x=>CALOPEN[x.dataset.y]=x.open);
+  if(!SCT_LIST.some(t=>t[0]===SCT))SCT='now';
+  el.innerHTML=(SCN&&SCD?`<div class="tabs" style="padding:0 0 8px">${SCT_LIST.map(t=>`<button class="tab${t[0]===SCT?' on':''}" data-st="${t[0]}">${t[1]}</button>`).join('')}</div>`+
+    `<div class="dstamp"><b>${md(SCN.asof)}</b> 미국 종가 기준 · 물가 · 고용 · 성장은 발표된 마지막 달 · 분기</div>`:'')+scnBody();
   minusFix(el);requestAnimationFrame(()=>{mmLines();flowDraw();});
 }
 document.getElementById('vScn').onclick=e=>{
   const top=()=>{const hd=document.querySelector('.top');return hd?hd.getBoundingClientRect().height:0;};
-  const sp=e.target.closest('[data-step]');   /* ◀ ▶ — 지도를 앞 달 · 다음 달로 */
-  if(sp){if(sp.disabled)return;const S=scSnaps(), i=Math.max(0,Math.min(S.length-1,scCur(S)+(+sp.dataset.step)));
-    SCI=S[i].now?null:S[i].d;renderScn();return;}
-  const mi=e.target.closest('[data-mi]');     /* 지난 1년 흐름의 줄 → 그 달 지도로 올라간다 */
-  if(mi){const S=scSnaps(), x=S[+mi.dataset.mi];if(!x)return;SCI=x.now?null:x.d;renderScn();
-    const m=document.getElementById('mm');if(m)window.scrollTo({top:m.getBoundingClientRect().top+window.scrollY-top()-10,behavior:'smooth'});return;}
+  const tb=e.target.closest('[data-st]');     /* 알약 탭 — 지금 · 지난 1년 · 앞으로 (뒤로 가기에 남김) */
+  if(tb){if(tb.dataset.st!==SCT)navGo(()=>{SCT=tb.dataset.st;renderScn();window.scrollTo(0,0);});return;}
+  const sp=e.target.closest('[data-step]');   /* ◀ ▶ — 지도를 앞 달 · 다음 달로 · 지금으로 */
+  if(sp){if(sp.disabled)return;const S=scSnaps();
+    if(sp.dataset.step==='now')SCI=null;
+    else{const i=Math.max(0,Math.min(S.length-1,scCur(S)+(+sp.dataset.step)));SCI=S[i].now?null:S[i].d;}
+    renderScn();return;}
+  const mi=e.target.closest('[data-mi]');     /* 지난 1년 흐름의 줄 → 지금 탭의 그 달 지도로 */
+  if(mi){const S=scSnaps(), x=S[+mi.dataset.mi];if(!x)return;
+    navGo(()=>{SCI=x.now?null:x.d;SCT='now';renderScn();
+      const m=document.getElementById('mm');if(m)window.scrollTo(0,Math.max(0,m.getBoundingClientRect().top+window.scrollY-top()-10));});return;}
   const sr=e.target.closest('[data-sc]');     /* 지도의 칸 → 그 칸의 가지를 지도 아래에 펼친다 */
   if(sr){SCB=sr.dataset.sc;renderScn();
     const b=document.getElementById('br');if(b){const r=b.getBoundingClientRect();if(r.top>window.innerHeight-120)window.scrollBy({top:r.top-window.innerHeight*0.35,behavior:'smooth'});}}
@@ -2977,7 +3018,7 @@ function metaLines(){
 document.getElementById('vDesk').onclick=async e=>{
   if(e.target.closest('#lvGo,#lvX,#lvKeySave,#lvDel,#lvDelA')){await liveClick(e);return;}
   const vw=e.target.closest('[data-view]');
-  if(vw){navGo(()=>{st.view=vw.dataset.view;save();syncView();render();window.scrollTo(0,0);});return;}
+  if(vw){navGo(()=>{st.view=vw.dataset.view;if(st.view==='scn')SCT='now';save();syncView();render();window.scrollTo(0,0);});return;}
   const t=e.target.closest('[data-dt]');
   if(t){if(t.dataset.dt!==DTAB)navGo(()=>{DTAB=t.dataset.dt;renderDesk();window.scrollTo(0,0);});return;}
   const r=e.target.closest('.hit');if(!r)return;
@@ -2999,7 +3040,7 @@ syncView();
    화면의 ← 버튼과 휴대폰 뒤로 가기 버튼이 앞 화면으로, 떠날 때의 스크롤 위치로 돌아간다.
    d: 앱 안에서 쌓은 기록 수(0이면 ← 버튼 숨김) · o: 종목을 펼치며 쌓은 칸 */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-const navNow=()=>({v:st.view,dt:DTAB,open:st.open,y:window.scrollY});
+const navNow=()=>({v:st.view,dt:DTAB,sc:SCT,sm:SCI,open:st.open,y:window.scrollY});
 function navRep(extra){history.replaceState({...(history.state||{}),...navNow(),...(extra||{})},'');navBtns();}
 function navGo(change,extra){
   navRep();
@@ -3010,7 +3051,7 @@ function navGo(change,extra){
 window.addEventListener('popstate',e=>{
   const s=e.state; if(!s)return;
   const was=st.view;
-  st.view=s.v||'desk';DTAB=s.dt||'SUM';st.open=s.open||null;
+  st.view=s.v||'desk';DTAB=s.dt||'SUM';SCT=s.sc||'now';SCI=s.sm||null;st.open=s.open||null;
   if(st.view!==was)save();
   syncView();if(st.view==='scr')render();
   requestAnimationFrame(()=>window.scrollTo(0,s.y||0));navBtns();
