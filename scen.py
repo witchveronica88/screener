@@ -139,12 +139,40 @@ NEED = {
     '하이일드 스프레드 2주 +0.1%p 넘게': '하이일드 스프레드가 2주 새 0.1%p 넘게 벌어짐',
     '부도 걱정 급증(상황판 빨간 점)': '회사채 ETF(LQD)가 국채 ETF(IEF)보다 2주 수익이 1.7%p 넘게 뒤처짐',
     '달러 강세(한 달 +1%)': '달러지수가 한 달 새 1% 이상 오름'}
+# 신호마다 뜻 — 이 신호가 그 시나리오 쪽(●)이면 무슨 뜻인지, 처음 보는 사람도 알게 한 문장으로(화면 가지의 '뜻')
+MEAN = {
+    '근원 물가가 3개월 전보다 오름': '음식 · 에너지를 뺀 물가가 다시 빨라진다는 뜻입니다. 물가가 오르면 금리를 내리기 어렵습니다.',
+    '기대 인플레(10년) 상승': '채권 시장이 앞으로 10년 물가를 더 높게 보기 시작했다는 뜻입니다.',
+    '10년 금리 상승': '돈 빌리는 값이 오른다는 뜻입니다. 물가 걱정이 클 때 오르고, 기술주에 부담이 됩니다.',
+    '금 · 구리가 함께 오름': '실물 자산으로 돈이 몰린다는 뜻입니다. 물가가 오를 때 흔한 모습입니다.',
+    '반도체 강세(AI 투자가 이어짐)': 'AI 설비 투자가 계속된다는 뜻입니다. 이 돈이 물가를 밀어 올리는 출발점입니다.',
+    '노동생산성 전년비 2.5% 넘게 이어짐': '일하는 시간당 만드는 양이 빠르게 는다는 뜻입니다. AI가 실제로 일을 덜어 준다는 증거가 됩니다.',
+    '근원 물가가 내려감': '같은 돈으로 더 많이 만들 수 있게 되면 물가가 내려갑니다.',
+    '실업률 안정(삼 법칙 0.3 아래)': '생산성이 올라도 해고가 늘지 않는다는 뜻입니다. 좋은 쪽의 생산성 향상입니다.',
+    'S&P500 · 반도체가 고점 근처(−5% 안)': '시장이 좋은 미래를 믿고 있다는 뜻입니다.',
+    '신용 스프레드가 좁음': '돈을 빌려준 사람들이 회사 부도를 거의 걱정하지 않는다는 뜻입니다.',
+    '30년 금리 5% 넘음': '정부가 오래 빌리는 돈의 이자가 크게 올랐다는 뜻입니다. 나랏빚 걱정이 클 때 오릅니다.',
+    '기간 프리미엄 상승(1년)': '오래 빌려주는 사람들이 위험하다며 이자를 더 달라고 한다는 뜻입니다.',
+    '금리가 오르는데 달러가 약해짐': '보통은 금리가 오르면 달러도 강해지는데, 반대라면 미국 돈 자체를 덜 믿는다는 뜻입니다.',
+    '금이 크게 오름(3개월 +10%)': '돈 가치가 떨어질까 걱정해 금으로 피한다는 뜻입니다.',
+    '실업률 상승(삼 법칙 0.5 이상)': '실업률이 1년 새 가장 낮을 때보다 0.5%p 넘게 올랐다는 뜻입니다. 과거에 이 선을 넘으면 경기침체인 때가 많았습니다.',
+    '실업수당 청구 증가(4주 평균 3개월 +10%)': '일자리를 잃는 사람이 늘고 있다는 뜻입니다.',
+    '하이일드 스프레드 확대(3개월 +0.5%p)': '회사 부도 걱정이 커져 돈 빌리기가 어려워진다는 뜻입니다.',
+    '구리 약세': '공장 · 건설에 쓰는 구리를 덜 산다는 뜻입니다. 경기가 식을 때 먼저 빠집니다.',
+    '금리 하락': '경기가 나빠질 걸 걱정해 안전한 국채로 돈이 몰린다는 뜻입니다.',
+    '달러 강세': '불안할 때 달러로 돈이 몰린다는 뜻입니다.',
+    'S&P500 최고점 대비 −10% 넘게': '주식이 흔히 말하는 조정 이상으로 빠졌다는 뜻입니다.',
+    '한 달 새 주식 · 금 · 구리가 함께 빠짐': '가리지 않고 판다는 뜻입니다. 큰 충격이 오거나 현금이 급할 때 나타나곤 합니다.',
+    'VIX 30 넘음': '시장이 크게 겁먹었다는 뜻입니다(평소는 20 아래).',
+    '하이일드 스프레드 2주 +0.1%p 넘게': '짧은 사이에 회사 부도 걱정이 커진다는 뜻입니다.',
+    '부도 걱정 급증(상황판 빨간 점)': '회사채가 국채보다 크게 빠졌다는 뜻입니다. 상황판의 빨간 점과 같은 경고입니다.',
+    '달러 강세(한 달 +1%)': '불안해서 달러를 찾는 사람이 늘었다는 뜻입니다.'}
 # 다른 시나리오와 가르는 신호 — ①과 ③은 둘 다 금리가 오르지만 ①은 보통 달러도 강해지고, ③은 달러가 약해진다
 FORK = {'금리가 오르는데 달러가 약해짐': '①과 가르는 신호'}
 
 
 def S(name, st, val, date=None):
-    out = {'name': name, 'st': st if st is not None else 0, 'na': st is None, 'val': val, 'date': date, 'need': NEED.get(name)}
+    out = {'name': name, 'st': st if st is not None else 0, 'na': st is None, 'val': val, 'date': date, 'need': NEED.get(name), 'mean': MEAN.get(name)}
     if name in FORK:
         out['fork'] = FORK[name]
     return out
@@ -244,7 +272,9 @@ def signals(X, asof, lagged):
 
 def state(X, asof, lagged=False):
     """지금 시장 상태 — 한 달 새 방향(값 ±1% · 10년 금리 ±0.1%p 안은 '그대로'). lagged: 지난 날처럼 발표 늦음을 넣어 가릴 때"""
-    g = {k: upto(v, asof, FRED[k][1] if lagged and k in FRED else 0) for k, v in X.items()}
+    g = {k: upto(X[k], asof, FRED[k][1] if lagged and k in FRED else 0) for k in ('^GSPC', '^SOX', 'GC=F', 'HG=F', 'DGS10') if k in X}
+    if len(g) < 5:
+        return None
     s1, x1, g1, c1 = (chg(g[k], MONTH) for k in ('^GSPC', '^SOX', 'GC=F', 'HG=F'))
     t1 = chg(g['DGS10'], MONTH, False)
     if None in (s1, x1, g1, c1, t1):
@@ -266,6 +296,16 @@ def state(X, asof, lagged=False):
 def numbers(X):
     """지금 숫자 표 — 지금 · 3개월 전 · 1년 전"""
     rows = []
+    DESC = {'S&P500': '미국 큰 회사 500개 주가', '반도체(SOX)': '미국 반도체 회사 주가 — AI 투자 분위기', '금 ($/oz)': '불안 · 물가 걱정 때 강함',
+            '구리 ($/lb)': '공장 · 건설에 쓰여 경기가 좋을 때 강함', 'WTI 유가 ($)': '미국 원유 값', '달러지수': '다른 큰 나라 돈과 견준 달러 값',
+            '원달러': '1달러에 몇 원', 'VIX': '시장 불안 지수 — 20 넘으면 높은 편', '하이일드 스프레드': '신용 낮은 회사가 정부보다 더 내는 이자 — 클수록 부도 걱정',
+            '10년 금리': '미국 정부가 10년 빌릴 때 이자', '30년 금리': '30년 빌릴 때 이자 — 나랏빚 걱정에 민감',
+            '10년 실질금리': '10년 금리에서 기대 물가를 뺀 것 — 실제로 느끼는 이자 부담', '10년 기대 인플레': '채권 시장이 보는 앞으로 10년 물가',
+            '기간 프리미엄': '오래 빌려줄 때 더 받는 이자 — 나랏빚 · 물가를 못 믿을수록 큼', '10년−3개월 금리차': '긴 금리 − 짧은 금리, 마이너스면 경기침체 경고로 봄',
+            '근원 PCE 전년비': '연준이 보는 물가(음식 · 에너지 뺌) — 목표 2%', '근원 CPI 전년비': '소비자 물가(음식 · 에너지 뺌)',
+            '실업률': '일하고 싶은데 일자리가 없는 사람 비율', '삼 법칙': '실업률이 1년 새 가장 낮을 때보다 얼마나 올랐나 — 0.5 넘으면 침체 경고',
+            '실업수당 청구(주)': '한 주 동안 새로 실업수당을 신청한 사람 수', '실질 GDP(연율)': '물가를 뺀 경제 성장률(1년으로 환산)',
+            '노동생산성 전년비': '일하는 시간당 만드는 양이 1년 새 늘어난 정도'}
     def add(name, k, fmt, kind='lvl'):
         s = X.get(k) or []
         if not s:
@@ -281,7 +321,7 @@ def numbers(X):
             now, p3, p12 = s[-1][1], a3[1] if a3 else None, a12[1] if a12 else None
             date = md(s[-1][0]) if kind == 'lvl' else ym(s[-1][0]) if kind == 'm' else qq(s[-1][0])
         f = lambda v: '—' if v is None else fmt(v)
-        rows.append({'name': name, 'now': f(now), 'p3': f(p3), 'p12': f(p12), 'date': date})
+        rows.append({'name': name, 'now': f(now), 'p3': f(p3), 'p12': f(p12), 'date': date, 'desc': DESC.get(name, '')})
     add('S&P500', '^GSPC', lambda v: f'{v:,.0f}'); add('반도체(SOX)', '^SOX', lambda v: f'{v:,.0f}')
     add('금 ($/oz)', 'GC=F', lambda v: f'{v:,.0f}'); add('구리 ($/lb)', 'HG=F', lambda v: f'{v:.2f}')
     add('WTI 유가 ($)', 'CL=F', lambda v: f'{v:.1f}'); add('달러지수', 'DX-Y.NYB', lambda v: f'{v:.1f}')
@@ -472,6 +512,60 @@ def cycle(spx, krm, asof):
             'test': [ptest(CY_FROM), ptest(1968)], 'now': now, 'kr': kr, 'next': nxt, 'flow': flow}
 
 
+# ───────────── 시장 모습의 지난 기록 — 지금 모습이 무슨 뜻인지 풀 때 쓴다 ─────────────
+BIG = {   # '크게' — 그 모습의 방향이 모두 평소 한 달 움직임(30일 변화의 표준편차)보다 클 때
+    'growth': [('반도체', 1), ('구리', 1)], 'infl': [('금', 1), ('구리', 1), ('10년 금리', 1)],
+    'slow': [('금', 1), ('구리', -1), ('10년 금리', -1)], 'dry': [('주식', -1), ('금', -1), ('구리', -1)]}
+
+
+def state_hist(X, asof, now=None):
+    """2000년 10월(금 · 구리 선물 자료가 넉넉한 때)부터 지난달 말까지 달마다 같은 규칙으로 시장 모습을 세고,
+       모습마다 얼마나 흔했나 · 얼마나 이어졌나 · 그 뒤 S&P500(3 · 12개월) · 이번처럼 크게 움직인 달을 남긴다"""
+    spx = X.get('^GSPC') or []
+    last = {}
+    for d, _ in spx:
+        if '2000-10' <= d[:7] < asof[:7]:
+            last[d[:7]] = d
+    keys = sorted(last)
+    if len(keys) < 60:
+        return None
+    ends = [last[k] for k in keys]; ds = [d for d, _ in spx]
+    def at(d):
+        return spx[bisect.bisect_right(ds, d) - 1][1]
+    def fwd(i, m):
+        return (at(ends[i + m]) / at(ends[i]) - 1) * 100 if i + m < len(ends) else None
+    sts = [state(X, d, True) for d in ends]
+    names = ('주식', '반도체', '금', '구리', '10년 금리')
+    mv = {n: [s['moves'][n] if s else None for s in sts] for n in names}
+    sd = {n: statistics.pstdev([x for x in v if x is not None]) for n, v in mv.items()}
+    out = {'from': keys[0], 'to': keys[-1], 'n': len(ends), 'sd': {n: round(v, 2) for n, v in sd.items()},
+           'f3': stat([fwd(i, 3) for i in range(len(ends))]), 'f12': stat([fwd(i, 12) for i in range(len(ends))]), 'states': {}}
+    for k, parts in BIG.items():
+        idx = [i for i, s in enumerate(sts) if s and k in s['top']]
+        runs, cur = [], []
+        for i in idx:
+            if cur and i == cur[-1] + 1:
+                cur.append(i)
+            else:
+                if cur:
+                    runs.append(cur)
+                cur = [i]
+        if cur:
+            runs.append(cur)
+        big = [i for i in range(len(ends)) if all(mv[n][i] is not None and sg_ * mv[n][i] >= sd[n] for n, sg_ in parts)]
+        out['states'][k] = {'n': len(idx), 'share': round(len(idx) / len(ends), 3), 'runs': len(runs),
+                            'len': statistics.median([len(r) for r in runs]) if runs else 0,
+                            'one': round(sum(1 for r in runs if len(r) == 1) / len(runs), 2) if runs else 0,
+                            'long': sum(1 for r in runs if len(r) >= 3),
+                            'f3': stat([fwd(i, 3) for i in idx]), 'f12': stat([fwd(i, 12) for i in idx]),
+                            'big': [{'m': keys[i], 'mv': {n: mv[n][i] for n, _ in parts}, 'f3': None if fwd(i, 3) is None else round(fwd(i, 3), 1),
+                                     'f12': None if fwd(i, 12) is None else round(fwd(i, 12), 1)} for i in big]}
+    if now:   # 지금 한 달 움직임이 평소의 몇 배인가 · 지금 '크게'인 모습
+        out['nowZ'] = {n: round(now['moves'][n] / sd[n], 1) for n in names if sd[n]}
+        out['nowBig'] = [k for k, parts in BIG.items() if all(sg_ * now['moves'][n] >= sd[n] for n, sg_ in parts)]
+    return out
+
+
 HIST = 12   # 지난 달 지도 수(달마다 마지막 거래일)
 
 
@@ -508,8 +602,9 @@ def build(X):
     last = snaps[-1] if snaps else None
     cn, ca = count(now), count(last[1]) if last else {}
     sc = [{'id': k, 'sig': now[k], 'n': cn[k], 'of': len(now[k]), 'ago': ca.get(k)} for k in ('1', '2', '3', '4', '5')]
-    return {'asof': asof, 'ago': last[0] if last else None, 'state': state(X, asof), 'stateAgo': last[2] if last else None,
-            'scen': sc, 'hist': hist, 'nums': numbers(X)}
+    st_now = state(X, asof)
+    return {'asof': asof, 'ago': last[0] if last else None, 'state': st_now, 'stateAgo': last[2] if last else None,
+            'scen': sc, 'hist': hist, 'nums': numbers(X), 'stateHist': state_hist(X, asof, st_now)}
 
 
 def main():

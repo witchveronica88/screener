@@ -676,7 +676,27 @@ class Scen(unittest.TestCase):
         for k, v in sig.items():
             for s in v:
                 self.assertTrue(s['need'], s['name'])     # 신호를 더하면 NEED(● 기준)도 같이 적는다
+                self.assertTrue(s['mean'], s['name'])     # MEAN(뜻 — 화면 가지의 '뜻')도 같이
         self.assertEqual([s.get('fork') for s in sig['3']].count('①과 가르는 신호'), 1)
+    def test_state_hist(self):
+        import scen, datetime, math
+        d0, d1 = datetime.date(1999, 1, 1), datetime.date(2026, 11, 27)
+        days = [d0 + datetime.timedelta(days=i) for i in range((d1 - d0).days + 1)]
+        wd = [d for d in days if d.weekday() < 5]
+        X = {k: [(d.isoformat(), 100 + 15 * math.sin(j / p) + j * 0.002) for j, d in enumerate(wd)]
+             for k, p in (('^GSPC', 40), ('^SOX', 33), ('GC=F', 47), ('HG=F', 29))}
+        X['DGS10'] = [(d.isoformat(), 4 + math.sin(j / 37)) for j, d in enumerate(wd)]
+        now = scen.state(X, '2026-11-27')
+        H = scen.state_hist(X, '2026-11-27', now)
+        self.assertEqual((H['from'], H['to']), ('2000-10', '2026-10'))            # 이번 달은 빼고 2000년 10월부터
+        self.assertEqual(set(H['states']), {'growth', 'infl', 'slow', 'dry'})
+        for k, v in H['states'].items():
+            self.assertAlmostEqual(v['share'], v['n'] / H['n'], places=3)
+            self.assertTrue(v['runs'] <= v['n'] and v['long'] <= v['runs'])
+            for b in v['big']:                                                  # '크게' = 방향이 모두 평소 한 달 움직임보다 큼
+                self.assertTrue(all(sg * b['mv'][n] >= H['sd'][n] for n, sg in scen.BIG[k]))
+        self.assertEqual(set(H['nowZ']), {'주식', '반도체', '금', '구리', '10년 금리'})
+        self.assertIsNone(scen.state_hist({'^GSPC': X['^GSPC'][-200:]}, '2026-11-27'))   # 자료가 짧으면 셈하지 않음
     def test_hist(self):
         import scen
         X = self.fake()

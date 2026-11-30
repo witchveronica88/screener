@@ -635,7 +635,6 @@ i.stc.growth{background:var(--up)}i.stc.infl{background:var(--st-hot)}i.stc.slow
 .fll i.c{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink2);background:var(--s1)}
 .cyt2{border-top:1px solid var(--s2);margin-top:12px;padding-top:12px}
 /* 선거 달력 (미국 대통령 임기 4년 · 한국 선거) */
-.cyc{font-size:var(--fs-m);font-weight:600;color:var(--ink);line-height:var(--lh);padding:0 0 10px}
 .cyt{font-size:var(--fs-s);font-weight:600;color:var(--ink3);line-height:var(--lh-t);padding:2px 0 4px}
 .cyb{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:5px 0}
 .cyk{font-size:var(--fs-s);font-weight:600;color:var(--ink3);line-height:var(--lh-t)}
@@ -871,7 +870,7 @@ b,strong{font-weight:600}
       <div class="hdef">레버리지 ETF는 상황판처럼 <b>기초자산</b>(참조 ETF)으로 판정합니다. 레버리지 상품은 감가 때문에 자기 가격의 지표가 왜곡되기 쉽습니다.<ul><li>목록 줄에서 티커 옆 작은 <b style="color:var(--idx)">파란 티커</b>(예: TNA 옆 IWM)가 그 기초자산입니다. 상황판에서도 옐로우닷을 재는 지수(SPY·QQQ·SOXX)는 파란 글자, 옆 회색 티커는 상품입니다.</li><li><b>기초자산으로 재는 값</b>: 옐로우닷 · RSI · 회복 여부</li><li><b>상품 자체 가격으로 재는 값</b>: 변동성 · 유동성 · SOXL 상관 · 주가 그래프 · 시드 · 급락 위험</li><li>과거 결과는 기초자산에 옐로우닷이 찍힌 다음 날 그 상품을 샀다고 가정합니다.</li><li>개별주, 일반 ETF, 맞는 기초자산이 없는 AIBU는 그 종목 자체의 가격으로 판정합니다.</li><li>참조 ETF는 기초지수와 완전히 같지 않을 수 있는 근사치입니다.</li></ul></div></div>
     <div class="hitem" data-k="dip"><div class="hterm">1년 뒤</div>
       <div class="hdef">옐로우닷 다음 날 시가에 사서 <b>1년(250거래일)</b> 들고 있었다면의 결과입니다. 1년이 지난 옐로우닷만 셉니다.<ul>
-        <li><b>1년 뒤 수익 가운데</b>: 가운데 값(절반은 이보다 좋고 절반은 나쁨) · <b>오른 비율</b>: 1년 뒤 산 값보다 높았던 비율</li>
+        <li><b>1년 뒤 수익 중간값</b>: 줄 세웠을 때 한가운데 값(절반은 이보다 좋고 절반은 나쁨) · <b>오른 비율</b>: 1년 뒤 산 값보다 높았던 비율</li>
         <li><b>그 1년 안에 가장 깊게 빠진 폭</b>: 1년 사이 가장 낮았던 가격이 산 값보다 얼마나 아래였나의 평균 — 오래 들고 있으면 이만큼 흔들린다는 뜻</li>
         <li><b>평소</b>: 같은 종목을 아무 날이나 사서 1년 들고 있었다면 — 옐로우닷 날 산 것이 평소보다 나았는지 견줍니다</li>
         <li>+10% 닿은 비율은 1년이면 거의 모든 종목이 닿아(2026-11 전체 88%) 종목끼리 갈리지 않아서, 1년은 수익과 최저로 봅니다. 2배 · 1배 레버리지는 오래 들고 있으면 녹아내려 1년 뒤가 나쁜 경우가 많습니다(전체 가운데 −5.6%)</li></ul></div></div>
@@ -1291,8 +1290,8 @@ function dipYear(p,who){
   if(!p.nY)return t+'<div class="cc">1년이 지난 옐로우닷이 아직 없습니다</div>';
   const few=p.nY<DIP_FEW, k=Math.round(p.upY*p.nY/100);
   return t+ul([
-    few?`1년 뒤 오른 것 <b>${p.nY}번 가운데 ${k}번</b> · 수익 가운데 <b class="${sgn(p.retY)}">${pct1(p.retY)}</b>`
-       :`1년 뒤 수익 가운데 <b class="${sgn(p.retY)}">${pct1(p.retY)}</b> · 오른 비율 <b>${p.upY}%</b> <small>(${p.nY}번)</small>`,
+    few?`1년 뒤 오른 것 <b>${p.nY}번 가운데 ${k}번</b> · 수익 중간값 <b class="${sgn(p.retY)}">${pct1(p.retY)}</b>`
+       :`1년 뒤 수익 중간값 <b class="${sgn(p.retY)}">${pct1(p.retY)}</b> · 오른 비율 <b>${p.upY}%</b> <small>(${p.nY}번)</small>`,
     `그 1년 안에 가장 깊게 빠진 폭: 평균 <b>${pct1(p.minY)}</b>`,
     p.anyRetY!=null?`평소(아무 날이나 샀다면) 1년 뒤 가운데 <b class="${sgn(p.anyRetY)}">${pct1(p.anyRetY)}</b> · 오른 비율 ${p.anyUpY}%`:null,
     `<small>1년이 지난 옐로우닷만 셈${few?' · 횟수가 적어 믿기 어려움':''}</small>`]);
@@ -2414,9 +2413,9 @@ function mxMood(){
     r.forEach(w=>{const k=w.last.m+(w.last.open?'o':'');(g[k]=g[k]||[]).push(w.sym);});
     R.push(r.length?{k:'과열',w:'월봉 꺾임',cl:'w',v:'· '+Object.keys(g).sort().reverse().map(k=>`${g[k].join(' · ')} ${+k.slice(5,7)}월${k.endsWith('o')?' <small>(진행 중 — 월말에 확정)</small>':''}`).join(' / ')}
       :hot.length?{k:'과열',w:'과열권',cl:'w',v:`· 월봉 ${hot.join(' · ')} — 아직 꺾이지 않음`}:{k:'과열',w:'없음',cl:'',v:'· 월봉 기준 · 최근 12개월'});}
-  if(SCN&&SCN.state&&SCD){const st=SCN.state, k=st.top[0];   /* 국면 — 시나리오 점검판의 지금 시장 상태 (누르면 시나리오 탭) */
-    R.push({k:'국면',w:st.top.length?st.top.map(scName).join(' · '):'뚜렷하지 않음',cl:{dry:'r',slow:'w',infl:'w',growth:'g'}[k]||'',
-      v:`<small>(한 달 새 · ${st.top.length?st.score[k]+'/3':'두 가지 넘게 맞는 상태 없음'})</small>`,view:'scn'});}
+  if(SCN&&SCN.state&&SCD){const st=SCN.state, k=st.top[0];   /* 시장 모습 — 시나리오 점검판의 지금 시장의 모습 (누르면 시나리오 탭) */
+    R.push({k:'시장 모습',w:st.top.length?st.top.map(scName).join(' · '):'뚜렷하지 않음',cl:{dry:'r',slow:'w',infl:'w',growth:'g'}[k]||'',
+      v:`<small>(한 달 움직임 · ${st.top.length?'특징 '+st.score[k]+'/3':'두 가지 넘게 맞는 모습 없음'})</small>`,view:'scn'});}
   return R.length?`<div class="mx"><div class="mxt"><span>분위기</span></div>`+
     R.map(r=>`<div class="mxm" ${r.view?`data-view="${r.view}"`:`data-dt="${r.dt||'VIX'}"`}><span class="mk">${r.k}</span><div class="mxv"><b class="${r.cl}">${r.w}</b>${r.n?` <small>(${r.n})</small>`:''} ${r.v}</div></div>`).join('')+`</div>`:'';
 }
@@ -2533,7 +2532,7 @@ function hySec(){
       `<b>${hyF(h.v)}</b> <small>(${md(h.date)}${h.old?' 값 · 새 값이 아직 없음':' · 하루 늦게 나옴'})</small>`,
       `2주 사이 ${hyChg(h.chg2w)} · 1개월 사이 ${hyChg(h.chg1m)}`,
       `최근 1년 ${hyF(h.lo1y)}~${hyF(h.hi1y)} · 최근 3년 가운데 ${h.pct}%의 날보다 높음`]))+
-    spark(h.spark.map(x=>x.v),90,{ref:h.med})+`<div class="spkc"><span>최근 3개월</span><span>점선: 3년 가운데 값 ${hyF(h.med)}</span></div>`;
+    spark(h.spark.map(x=>x.v),90,{ref:h.med})+`<div class="spkc"><span>최근 3개월</span><span>점선: 3년 중간값 ${hyF(h.med)}</span></div>`;
   const what=blk('무엇인가',ul([
     '요약 탭에서는 <b>부도 걱정</b>이라는 이름으로 보입니다 — 이 값이 회사들이 빚을 못 갚고 망할까 하는 걱정의 크기라서입니다',
     '신용이 낮은 회사들이 돈을 빌릴 때 내는 이자가 미국 정부가 내는 이자보다 얼마나 높은지입니다',
@@ -2547,7 +2546,7 @@ function hySec(){
     '그래서 주가가 빠질 때 스프레드가 <b>조용하면</b> 겁만 먹은 하락일 때가 많고, 스프레드도 <b>빠르게 벌어지면</b> 회사들이 돈을 빌리기 어려워지는 큰 하락일 수 있습니다',
     'VIX가 "주식 시장이 지금 얼마나 겁먹었나"라면, 하이일드 스프레드는 "돈을 빌려주는 쪽이 얼마나 걱정하나"입니다']));
   const scale=blk('숫자 감 잡기',ul([
-    `최근 3년 가운데 값 ${hyF(h.med)} · 가장 낮을 때 ${hyF(h.lo.v)} (${ym(h.lo.d)}) · 가장 높을 때 ${hyF(h.hi.v)} (${ym(h.hi.d)})`,
+    `최근 3년 중간값 ${hyF(h.med)} · 가장 낮을 때 ${hyF(h.lo.v)} (${ym(h.lo.d)}) · 가장 높을 때 ${hyF(h.hi.v)} (${ym(h.hi.d)})`,
     '2020년 3월 코로나 때는 약 11%, 2008년 금융위기 때는 20% 넘게 벌어졌습니다',
     '높고 낮음보다 <b>얼마나 빨리 벌어지나</b>가 더 중요합니다']));
   const past=blk('과거에 어땠나 <small>(1993~ · S&P500이 최고점보다 −10%에 처음 닿은 12번)</small>',
@@ -2653,7 +2652,15 @@ const SC_NO='①②③④⑤';
 let SCI=null, SCB='now';   /* 지도에 보이는 달(지난 달 지도의 날짜 · null = 지금) · 펼친 가지(now = 가운데 '시장 상태', 1~5 = 시나리오) */
 const scDots=sig=>`<span class="scd">${sig.map(x=>{const m=SC_MARK[String(x.st)];return `<i class="${m[0]}">${m[1]}</i>`;}).join('')}</span>`;
 const scName=k=>((SCD&&SCD.states.find(x=>x.key===k))||{}).name||k;
-const scJosa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b;};   /* 받침 있으면 a(은) · 없으면 b(는) */
+const scJosa=(w,a,b)=>{w=String(w).replace(/\s*\([^()]*\)\s*$/,'').trim();const ch=w.slice(-1), c=ch.charCodeAt(0);   /* 받침 있으면 a(은 · 이) · 없으면 b(는 · 가) — 끝 괄호는 빼고 봄 */
+  if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?a:b;
+  return /[LMNRlmnr0136789]/.test(ch)?a:b;};   /* SOXL(엘) · 7(칠)처럼 영문 · 숫자로 끝나면 읽는 소리로 */
+const scI=w=>scJosa(w,'이','가'), scU=w=>scJosa(w,'은','는');
+const SC_LV=r=>r>=0.6?'뚜렷함':r>=0.4?'반쯤':r>=0.2?'조금':r>0?'약함':'없음';   /* 신호 비율 → 낱말(지도 칸 테두리 · 과거 막대와 같은 경계 0.6 · 0.4) */
+const SC_NUM=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉'];
+const scShort=c=>`${SC_NO[c.id-1]} ${(SCD.scen.find(x=>x.id===c.id)||{}).short||''}`;
+const ymTxt=m=>`${m.slice(0,4)}년 ${+m.slice(5,7)}월`;
+const scRead=(rh,rt,L)=>`<div class="dread"><div class="rh">${rh}</div><div class="rt">${rt}</div>${L&&L.length?ul(L):''}</div>`;   /* 상황판 종목별 탭 '오늘의 해석'과 같은 칸 */
 const scMon=d=>`${+d.slice(5,7)}월 말`;
 const scLab=x=>x.now?'지금':(x.d.slice(0,4)!==SCN.asof.slice(0,4)?`${x.d.slice(0,4)}년 `:'')+scMon(x.d);
 /* 지난 달 지도(scen.json hist — 달마다 마지막 거래일, 그때 이미 나와 있던 자료로 다시 셈) + 지금. 신호 이름 · 기준은 지금 것과 같은 차례 */
@@ -2666,19 +2673,39 @@ function scSnaps(){
   return out;
 }
 const scCur=S=>{const i=SCI?S.findIndex(x=>!x.now&&x.d===SCI):-1;return i<0?S.length-1:i;};
-function scHead(S){   /* 결론 — 지금 가장 가까운 시장 상태 · 언제부터. 원인은 확인하기 전에 단정하지 않는다(사용자 규칙) */
-  const st=S[S.length-1].state, prev=S.length>1?S[S.length-2]:null;
-  if(!st)return '시장 상태를 셀 자료가 모자랍니다.';
-  const names=t=>`'${t.map(scName).join("' · '")}'`;
-  const was=p=>p&&p.state?(p.state.top.length?` ${scLab(p)}에는 ${names(p.state.top)}에 가까웠습니다.`:` ${scLab(p)}에는 뚜렷한 상태가 없었습니다.`):'';
-  if(!st.top.length)return `지금은 네 가지 시장 상태 가운데 뚜렷하게 가까운 것이 없습니다.${was(prev)} 원인은 아직 모릅니다.`;
-  const k=st.top[0];
-  const why=st.score[k]===3?{dry:'한 달 새 주식 · 금 · 구리가 함께 빠졌습니다',growth:'한 달 새 반도체 · 구리가 오르고 금리는 그대로입니다',
-    infl:'한 달 새 금 · 구리와 장기금리가 함께 올랐습니다',slow:'한 달 새 금은 오르고 구리와 금리는 내렸습니다'}[k]
-    :`한 달 새 ${st.parts[k].filter(x=>x[1]).map(x=>x[0]).join(' · ')}이 맞습니다(세 가지 가운데 두 가지)`;
-  let run=0;for(let i=S.length-2;i>=0;i--){const p=S[i].state;if(p&&p.top.includes(k))run++;else break;}
-  const since=run?` '${scName(k)}'${scJosa(scName(k),'은','는')} ${scLab(S[S.length-1-run])}부터 이어집니다.`:was(prev);
-  return `지금은 ${names(st.top)}에 가장 가깝습니다. ${why}.${since} 원인은 아직 모릅니다.`;
+/* 현재 · 해석 (2026-11-30 사용자: 현상을 써 놓지 말고 그 현상이 의미하는 바를, 나도 이해할 수 있게) —
+   결론: 신호가 가장 많은 시나리오와 그 흐름이 이어지면 계좌에서 버티는 것 · 약한 것.
+   불렛: 지금 시장의 모습과 그 뜻 → 얼마나 드문가(2000년 뒤 · stateHist) → 이번처럼 크게 움직인 때 그 뒤 → 한 달 사이 신호 변화 → 다음에 볼 것 → 원인(단정하지 않음) */
+const SC_IF={'반도체 강세':'반도체가 오르면','구리 강세':'구리가 오르면','금리 안정':'금리가 멈추면','금 상승':'금이 오르면','구리 상승':'구리가 오르면',
+  '장기금리 상승':'장기금리가 오르면','금 강세':'금이 오르면','구리 약세':'구리가 내리면','금리 하락':'금리가 내리면','주식 하락':'주식이 내리면','금 하락':'금이 내리면','구리 하락':'구리가 내리면'};
+const SC_ALL={dry:'주식 · 금 · 구리가 한 달 새 함께 빠졌습니다',growth:'반도체 · 구리가 오르고 금리는 그대로입니다',infl:'금 · 구리와 장기금리가 함께 올랐습니다',slow:'금은 오르고 구리와 금리는 내렸습니다'};
+const SC_BIG={dry:'셋 다 평소 한 달 움직임보다 크게 빠진',growth:'반도체 · 구리가 모두 평소 한 달 움직임보다 크게 오른',
+  infl:'금 · 구리 · 장기금리가 모두 평소 한 달 움직임보다 크게 오른',slow:'금은 크게 오르고 구리 · 금리는 크게 내린'};
+function scNowRead(S){
+  const now=S[S.length-1], st=now.state, H=SCN.stateHist, cs=now.scen;
+  const rank=cs.map(c=>({c,r:c.of?c.n/c.of:0,d:c.ago==null?0:c.n-c.ago})).sort((a,b)=>b.r-a.r||b.d-a.d);
+  const top=rank[0], d=SCD.scen.find(x=>x.id===top.c.id)||{};
+  const rt=top.r<0.3?'지금은 다섯 시나리오 가운데 뚜렷하게 앞선 쪽이 없습니다. 한쪽으로 판단하기 이른 때입니다.'
+    :`지금은 '${d.name}'(${SC_NO[top.c.id-1]} · ${d.pill}) 쪽 신호가 가장 많습니다(${top.c.n}/${top.c.of}). 이 흐름이 이어지면 ${d.strong}${scI(d.strong)} 버티고 ${d.weak}${scI(d.weak)} 약합니다.`;
+  const L=[];
+  if(st&&st.top.length){const k=st.top[0], q=SCD.states.find(x=>x.key===k)||{}, h=H&&H.states&&H.states[k];
+    const tr=(st.parts[k]||[]).filter(p=>p[1]).map(p=>p[0]);
+    L.push(`${st.score[k]===3?SC_ALL[k]:`한 달 새 ${tr.join(' · ')}${scI(tr[tr.length-1]||'')} 보입니다`}. '${q.name}'${st.score[k]===3?'의':'에 가까운'} 모습으로, ${q.mean||''}`);
+    if(h){const every=Math.max(2,Math.round(1/h.share)), big=H.nowBig&&H.nowBig.includes(k)?h.big:null;
+      const o10=Math.round(h.one*10), ow=o10>=10?'거의 모두':`열에 ${SC_NUM[o10]}${scU(SC_NUM[o10])}`;
+      L.push(`이 모습은 2000년 뒤 ${every}달에 한 번꼴로 흔했고 ${ow} 한 달 안에 끝났습니다`+
+        (big?` — 다만 이번처럼 ${SC_BIG[k]} 건 ${big.length}번뿐입니다(${big.map(b=>ymTxt(b.m)).join(' · ')})`:''));
+      if(big&&big.length){const f3=big.filter(b=>b.f3!=null), f12=big.filter(b=>b.f12!=null);
+        L.push(`그 ${big.length}번 뒤 S&P500은 석 달 뒤엔 ${f3.every(b=>b.f3>0)?'모두 올랐고':f3.every(b=>b.f3<0)?'모두 내렸고':'엇갈렸고'}(${f3.map(b=>sg(b.f3)).join(' · ')}), `+
+          `1년 뒤엔 ${f12.every(b=>b.f12>0)?'모두 올랐습니다':`${f12.length}번 중 ${f12.filter(b=>b.f12>0).length}번 올랐습니다`}(${f12.map(b=>sg(b.f12)).join(' · ')}) — ${big.length}번뿐이라 참고만 합니다`);}
+      else L.push(`이 모습 뒤 석 달 S&P500은 평소와 비슷했습니다(중간값 ${sg(h.f3.med)} · 평소 ${sg(H.f3.med)}) — 이 모습만으로 앞날이 달라지지는 않았습니다`);}
+  } else if(st)L.push('한 달 움직임으로는 네 가지 모습 가운데 뚜렷하게 가까운 것이 없습니다 — 시장이 한쪽으로 쏠리지 않은 때입니다');
+  const up=cs.filter(c=>c.ago!=null&&c.n>c.ago), dn=cs.filter(c=>c.ago!=null&&c.n<c.ago), f=c=>`${scShort(c)} ${c.ago} → ${c.n}`;
+  if(up.length||dn.length)L.push(`한 달 전보다 ${up.length?up.map(f).join(' · ')+' 쪽 신호가 늘':''}${up.length&&dn.length?'고, ':''}${dn.length?dn.map(f).join(' · ')+' 쪽이 줄':''}었습니다 — 두세 달 이어지는지 봐야 합니다`);
+  if(st&&st.top.length)SCD.states.filter(x=>!st.top.includes(x.key)&&st.score[x.key]===2).forEach(x=>{const miss=(st.parts[x.key]||[]).filter(p=>!p[1]).map(p=>p[0]);
+    if(miss.length===1&&SC_IF[miss[0]])L.push(`다음에 볼 것: ${SC_IF[miss[0]]} '${x.name}' 모습으로 넘어갑니다 — ${x.hold||''}`);});
+  if(st&&st.top.includes('dry'))L.push("왜 함께 빠지는지는 아직 모릅니다 — 금이 같이 빠졌다고 '금을 산 이유가 깨졌다'고 보지 않습니다");
+  return scRead(`${now.now?'현재':scLab(now)} · 해석`,rt,L);
 }
 /* 시나리오 지도 — 가운데는 그 달의 시장 상태, 둘레에 ① · ② (위) · ④ · ③ (양옆) · ⑤ (아래). 가지(선)는 그 시나리오 쪽 신호 비율만큼
    굵고 진하고, 하나도 없으면 점선. ◀ ▶로 지난 달 지도를 넘겨 보고, 칸을 누르면 지도 아래에 그 칸의 가지가 펼쳐진다(scBranch).
@@ -2688,17 +2715,17 @@ const scNotes=k=>((SCD&&SCD.notes)||[]).filter(n=>String(n.sc)===k);
 function scMap(S){
   const i=scCur(S), x=S[i], st=x.state, prevL=x.agoD?scMon(x.agoD):'';
   const node=c=>{const d=SCD.scen.find(q=>q.id===c.id)||{}, r=c.of?c.n/c.of:0, ar=c.ago==null?'':c.n>c.ago?'↑':c.n<c.ago?'↓':'', m=scNotes(c.id).length;
-    return `<div class="mmn ${r>=0.5?'hi':r>=0.3?'mid':'lo'}${SCB===c.id?' sel':''}" data-sc="${c.id}" data-r="${r.toFixed(2)}" style="grid-area:${MM_AREA[c.id]||'auto'}">`+
+    return `<div class="mmn ${r>=0.6?'hi':r>=0.4?'mid':'lo'}${SCB===c.id?' sel':''}" data-sc="${c.id}" data-r="${r.toFixed(2)}" style="grid-area:${MM_AREA[c.id]||'auto'}">`+
       `<div class="mmh">${SC_NO[c.id-1]} ${d.short||''}</div><div class="mmp${d.pc==='on'?' on':''}">${d.pill||''}</div>`+
-      `${scDots(c.sig)}<div class="mmv"><b>${c.n}/${c.of}</b>${c.ago!=null?` <small>${prevL} ${c.ago}${ar?` <i class="ar">${ar}</i>`:''}</small>`:''}</div>`+
+      `${scDots(c.sig)}<div class="mmv"><b>${c.n}/${c.of}</b> ${SC_LV(r)}</div>${c.ago!=null?`<div class="mmv">한 달 전 ${c.ago}${ar?` <i class="ar">${ar}</i>`:''}</div>`:''}`+
       `${m?`<div class="mmv">메모 ${m}</div>`:''}</div>`;};
   const stp=S.length>1?`<div class="mms"><button type="button" data-step="-1" aria-label="앞 달 지도"${i===0?' disabled':''}>◀</button>`+
     `<b>${scLab(x)} <small>${md(x.d)}</small></b><button type="button" data-step="1" aria-label="다음 달 지도"${i===S.length-1?' disabled':''}>▶</button>`+
     `${x.now?'':'<button type="button" class="nw" data-step="now">지금으로</button>'}</div>`:'';
-  return `<div class="mm" id="mm"><svg class="mml" aria-hidden="true"></svg><div class="mmt"><span>시나리오 지도</span><span>선 굵기 = 그쪽 신호 비율</span></div>${stp}`+
+  return `<div class="mm" id="mm"><svg class="mml" aria-hidden="true"></svg><div class="mmt"><span>시나리오 지도</span><span>선이 굵을수록 그쪽 신호가 많음</span></div>${stp}`+
     `<div class="mmg"><div class="mmc${SCB==='now'?' sel':''}" data-sc="now" style="grid-area:c"><small>${x.now?'지금':scLab(x)}</small>`+
     `<b>${st?(st.top.length?st.top.map(scName).join(' · '):'뚜렷한 상태 없음'):'자료 모자람'}</b></div>`+
-    x.scen.map(node).join('')+`</div><div class="mmk">● 그쪽 · ○ 반대 · – 아직${prevL?` · 작은 숫자는 ${prevL}에 맞던 신호 수`:''}</div>${scBranch(x)}</div>`;
+    x.scen.map(node).join('')+`</div><div class="mmk">● 이 시나리오 쪽 신호 · ○ 반대쪽 신호 · – 애매하거나 자료 없음</div>${scBranch(x)}</div>`;
 }
 /* 펼친 가지 — 가운데(그 달 시장 상태: 네 상태마다 맞는 모습 · 한 달 새 움직임 · 틀 밖의 상황) 또는 시나리오(맞는 신호 ·
    갈림길 '이게 바뀌면 더 가까워집니다'(– 가까운 것 먼저, ○, 자료 없음) · 사용자 생각 · 우리 계좌는) + 내 메모(scenarios.json notes) */
@@ -2706,33 +2733,33 @@ function scBranch(x){
   const leaf=(c,b)=>`<div class="brf${c?' '+c:''}">${b}</div>`;
   const grp=(t,l)=>l.length?`<div class="brg"><div class="brt">${t}</div>${l.join('')}</div>`:'';
   const memo=k=>grp('내 메모',scNotes(k).map(n=>leaf('',`${n.text}${n.date?`<small>${md(n.date)}</small>`:''}`)));
-  const prevL=x.agoD?scMon(x.agoD):'';
   if(SCB==='now'){
-    const st=x.state, head=`<div class="brh"><b>${x.now?'지금':scLab(x)} 시장 상태</b><span>한 달 새 · 세 가지 모습 가운데 맞는 수</span></div>`;
-    if(!st)return `<div class="br" id="br">${head}<div class="brg"><div class="brv">시장 상태를 셀 자료가 모자랍니다.</div></div></div>`;
+    const st=x.state, head=`<div class="brh"><b>${x.now?'지금':scLab(x)} 시장의 모습</b><span>한 달 움직임으로 판단</span></div>`;
+    if(!st)return `<div class="br" id="br">${head}<div class="brg"><div class="brv">시장의 모습을 셀 자료가 모자랍니다.</div></div></div>`;
     const ord=SCD.states.slice().sort((a,b)=>st.score[b.key]-st.score[a.key]);
     const sl=ord.map(q=>{const on=st.top.includes(q.key), a=x.stAgo?x.stAgo[q.key]:null;
-      return leaf(on?'on':'',`<div class="brn"><span><i class="stc ${q.key}"></i><b>${q.name}</b></span><b>${st.score[q.key]}/3</b>${a!=null?`<small>${prevL} ${a}/3</small>`:''}</div>`+
+      return leaf(on?'on':'',`<div class="brn"><span><i class="stc ${q.key}"></i><b>${q.name}</b></span><b>${st.score[q.key]}/3</b>${a!=null?`<small>한 달 전 ${a}/3</small>`:''}</div>`+
         `<div class="brp">${(st.parts[q.key]||[]).map(p=>`<span${p[1]?' class="on"':''}><i>${p[1]?'●':'○'}</i>${p[0]}</span>`).join('')}</div>`+
-        (on?`<div class="brv">우리 계좌에는 <b>${q.acct}</b></div>`:''));});
+        `<div class="brv">${q.mean||''}${on&&q.hold?` — <b>${q.hold}</b>`:''}</div>`);});
     const mv=st.moves, t=(k,v,u)=>`<span><small>${k}</small><b class="${sc(v)}">${u?`${v>0?'+':''}${v.toFixed(2)}%p`:sg(v)}</b></span>`;
-    return `<div class="br" id="br">${head}`+grp('네 가지 상태',sl)+
+    return `<div class="br" id="br">${head}`+grp('네 가지 모습 — 특징 3개 중 맞는 수',sl)+
       grp('한 달 새 움직임',[leaf('',`<div class="brm">${t('주식',mv['주식'])}${t('반도체',mv['반도체'])}${t('금',mv['금'])}${t('구리',mv['구리'])}${t('10년 금리',mv['10년 금리'],1)}</div>`)])+
-      grp('틀 밖의 상황',SCD.outside.map(o=>leaf('out',`<b>${o.name}</b><small>약한 곳: ${o.weak}</small><small>대응: ${o.act}</small>`)))+
+      grp('다섯 시나리오 밖의 경우',SCD.outside.map(o=>leaf('out',`<b>${o.name}</b><small>약해지는 것: ${o.weak}</small><small>대응: ${o.act}</small>`)))+
       memo('now')+`</div>`;
   }
   const c=x.scen.find(q=>q.id===SCB)||x.scen[0], d=SCD.scen.find(q=>q.id===c.id)||{};
   const hit=c.sig.filter(q=>q.st===1), rest=c.sig.filter(q=>q.st!==1).sort((a,b)=>(a.na-b.na)||(b.st-a.st));
   const sig=(q,need)=>{const m=SC_MARK[String(q.st)];
     return leaf('',`<div class="brs"><i class="${m[0]}">${m[1]}</i><div>${q.name}${q.fork?`<span class="brx">${q.fork}</span>`:''}`+
-      `<small>${q.na?'자료 없음':q.val}${q.date?` · ${md(q.date)}`:''}</small>${need&&q.need?`<small><b><i class="on">●</i>가 되려면</b> ${q.need}</small>`:''}</div></div>`);};
+      `<small>지금: ${q.na?'자료 없음':q.val}${q.date?` · ${md(q.date)}`:''}</small>${q.mean?`<small><b>뜻</b> ${q.mean}</small>`:''}`+
+      `${need&&q.need?`<small><b><i class="on">●</i>가 되려면</b> ${q.need}</small>`:''}</div></div>`);};
   const ar=c.ago==null?'':c.n>c.ago?' <i class="ar">↑</i>':c.n<c.ago?' <i class="ar">↓</i>':'';
   return `<div class="br" id="br"><div class="brh"><b>${SC_NO[c.id-1]} ${d.name||''}</b>${badge(d.pill,d.pc==='on'?'on':'')}`+
-    `<span><b>${c.n}/${c.of}</b>${c.ago!=null?` · ${prevL} ${c.ago}${ar}`:''}</span></div>`+
-    grp('맞는 신호',hit.length?hit.map(q=>sig(q,false)):[leaf('','없음')])+
-    grp('이게 바뀌면 더 가까워집니다',rest.map(q=>sig(q,true)))+
-    grp('사용자 생각',(d.words||[]).map(w=>leaf('',w)))+
-    grp('우리 계좌는',[leaf('',`<span class="brk">힘을 쓸 자산</span>${d.assets}`),leaf('',`<span class="brk">버티거나 버는 쪽</span>${d.strong}`),leaf('',`<span class="brk">약한 쪽</span>${d.weak}`)])+
+    `<span><b>${c.n}/${c.of}</b> ${SC_LV(c.of?c.n/c.of:0)}${c.ago!=null?` · 한 달 전 ${c.ago}${ar}`:''}</span></div>`+
+    grp('이 시나리오를 가리키는 신호',hit.length?hit.map(q=>sig(q,false)):[leaf('','아직 없습니다')])+
+    grp('아직 아닌 신호 — 이게 바뀌면 이 시나리오에 가까워집니다',rest.map(q=>sig(q,true)))+
+    grp('내 생각',(d.words||[]).map(w=>leaf('',w)))+
+    grp('이렇게 되면 우리 계좌는',[leaf('',`<span class="brk">대비하는 자산</span>${d.assets}`),leaf('',`<span class="brk">버티거나 오르는 것</span>${d.strong}`),leaf('',`<span class="brk">약해지는 것</span>${d.weak}`)])+
     memo(c.id)+`</div>`;
 }
 function mmLines(){
@@ -2761,16 +2788,16 @@ function scTime(S){
     if(yy!==y){y=yy;rows+=`<div class="tly">${yy}년</div>`;}
     rows+=`<div class="tlr${i===cur?' sel':''}" data-mi="${i}"><span class="tld">${x.now?'지금':scMon(x.d)}</span>`+
       `<span class="tls">${st?(st.top.length?st.top.map(k=>`<span><i class="stc ${k}"></i>${scName(k)}</span>`).join(''):'<span><i class="stc"></i>뚜렷하지 않음</span>'):'자료 모자람'}</span>`+
-      `<span class="tlb">${x.scen.map(c=>{const r=c.of?c.n/c.of:0;return r?`<i class="${r>=0.5?'':r>=0.3?'m':'l'}" style="height:${Math.round(r*100)}%"></i>`:'<i class="z"></i>';}).join('')}</span></div>`;}
-  return `<div class="mx"><div class="mxt"><span>지난 1년 흐름</span><span>막대 = 그쪽 신호 비율</span></div>`+
-    `<div class="tlh"><span>달</span><span>가장 가까운 상태</span><span class="tlb">${S[S.length-1].scen.map(c=>`<i>${SC_NO[c.id-1]}</i>`).join('')}</span></div>${rows}</div>`;
+      `<span class="tlb">${x.scen.map(c=>{const r=c.of?c.n/c.of:0;return r?`<i class="${r>=0.6?'':r>=0.4?'m':'l'}" style="height:${Math.round(r*100)}%"></i>`:'<i class="z"></i>';}).join('')}</span></div>`;}
+  return `<div class="mx"><div class="mxt"><span>달마다 시장의 모습과 시나리오 신호</span><span>막대가 높을수록 그쪽 신호가 많음</span></div>`+
+    `<div class="tlh"><span>달</span><span>시장의 모습</span><span class="tlb">${S[S.length-1].scen.map(c=>`<i>${SC_NO[c.id-1]}</i>`).join('')}</span></div>${rows}</div>`;
 }
 /* 앞으로 — 선거 달력 (2026-11-30 사용자: 월가아재가 내년 · 2028년 대선 전 주식시장이 안 좋을 거라 했다, 미국 · 한국 선거로 앞으로 언제쯤 사는 게 좋을지 보고 싶다).
    위: 임기 몇 년 차에 사면 12개월 뒤가 좋았나(막대) · 아래: 올해부터 다섯 해 — 해마다 임기 몇 년 차 · 그해 선거 · 지난 기록 · 누가 어떻게 보나(scenarios.json views).
    S&P500 가격(배당 뺌) 1950~ · 한국은 OECD 한국 주가지수(달). 판단을 돕는 지난 기록이고 사고팔라는 신호가 아니다 */
 const CY_NAME={1:'취임한 해',2:'중간선거',3:'대선 전 해',4:'대선'}, CY_YEAR={1:'취임한 해',2:'중간선거 해',3:'대선 전 해',4:'대선 해'};
 const cyOf=y=>(y-1)%4+1;
-const nUp=x=>x.up===x.n?`${x.n}번 모두`:`${x.n}번 가운데 ${x.up}번`;
+const nUp=x=>x.up===x.n?`${x.n}번 모두`:`${x.n}번 중 ${x.up}번`;
 const pUp=x=>Math.round(x.up/x.n*100);
 function cyMonths(C,best){   /* 12개월 뒤가 가장 좋았던(나빴던) 달 다섯 — 모두 한 해(임기 몇 년 차)면 그 해와 달 */
   const m=C.months.map((v,i)=>v&&{c:i+1,a:v[0]}).filter(Boolean).sort((a,b)=>best?b.a-a.a:a.a-b.a).slice(0,5);
@@ -2783,45 +2810,41 @@ function cyMonths(C,best){   /* 12개월 뒤가 가장 좋았던(나빴던) 달 
    지난 임기들의 길을 겹쳐 가운데 · 범위로 그리고, 이번처럼 두 번째 임기에서 출발한 길(점선) · 올해 실제 길 · 선거 · 누가 안 좋다고 본 때(빗금)를 얹는다.
    아래에 임기 몇 년 차에 사면 12개월 뒤가 좋았나 막대. 그림은 칸 폭을 잰 뒤 그린다(flowDraw · mmLines와 같이) */
 const fyM=(d,Y)=>(+d.slice(0,4)-Y)*12+(+d.slice(5,7)-1)+(d.length>7?+d.slice(8,10):15)/31;   /* 올해 1월 1일 = 0, 달 단위 */
-function scFlowHead(){   /* 앞으로 탭 결론 — 같은 때 출발한 길이 대선 무렵까지 얼마나 · 그 뒤 쉬어 간 해 */
-  const C=SCN.cycle; if(!C||!C.flow)return '정치 사이클 자료가 아직 없습니다. 다음 종가 수집 때 만들어집니다.';
+function scNextRead(){   /* 미래 · 해석 — 정치 사이클로만 보면 앞으로 언제가 오르기 쉬웠고 언제가 쉬어 갔나, 그리고 지금은 무엇이 다른가 */
+  const C=SCN.cycle; if(!C||!C.flow)return scRead('미래 · 해석','정치 사이클 자료가 아직 없습니다. 다음 종가 수집 때 만들어집니다.',[]);
   const F=C.flow, now=C.now, Y=now.year, B=F.band, mA=+C.asof.slice(5,7), hOf=d=>Math.max(0,Math.min(B.length-1,(+d.slice(0,4)-Y)*12+(+d.slice(5,7))-mA));
-  const med=h=>B[h]&&B[h][2];
-  const pe=(C.next||[]).find(e=>e.what==='pres'), hE=pe?hOf(pe.d):null;
-  const hy=yy=>hOf(`${yy}-12-31`), inc=[1,2,3,4].map(i=>({yy:Y+i,v:med(hy(Y+i))-med(i===1?0:hy(Y+i-1))}));
-  const mx=Math.max(...inc.map(x=>x.v)), quiet=inc.filter(x=>x.v<mx/3);
-  const up=hE!=null?`${pe.d.slice(0,4)}년 대선 무렵까지 가운데 ${sg(med(hE))} 올랐`:`4년 뒤까지 가운데 ${sg(med(B.length-1))} 올랐`;
-  return `지난 ${F.n}번, 지금 같은 때(${CY_YEAR[now.k]} ${mA}월 말)에서 출발한 길은 ${up}`+
-    (quiet.length?`고, 그 뒤 ${quiet.map(x=>`${CY_YEAR[cyOf(x.yy)]}(${x.yy})`).join(' · ')}에는 쉬어 갔습니다.`:'습니다.');
+  const med=h=>B[h]&&B[h][2], sec=h=>B[h]&&B[h][5], hEnd=B.length-1;
+  const pe=(C.next||[]).find(e=>e.what==='pres'), hE=pe?hOf(pe.d):null, eY=pe?+pe.d.slice(0,4):null;
+  if(hE==null)return scRead('미래 · 해석',`정치 사이클로만 보면 앞으로 4년 동안 S&P500은 중간값 ${sg(med(hEnd))} 올랐습니다.`,[]);
+  const rise=med(hE), endv=med(hEnd), flat=endv-rise<rise/3;
+  const rt=flat?`정치 사이클로만 보면 지금부터 ${eY}년 대선까지가 오르기 쉬운 때였고, ${eY+1}~${Y+4}년은 거의 오르지 않는 때였습니다.`
+    :`정치 사이클로만 보면 앞으로 4년 내내 오르는 흐름이었습니다(${eY}년 대선까지 ${sg(rise)} · ${Y+4}년 말 ${sg(endv)}).`;
+  const L=[`과거 ${F.n}번, 같은 시기(${CY_YEAR[now.k]} ${mA}월 말)부터 S&P500은 다음 대선(${eY}년 ${+pe.d.slice(5,7)}월)까지 중간값 ${sg(rise)} 올랐고, ${Y+4}년 말에는 ${sg(endv)}${flat?'로 거의 그대로였습니다':'였습니다'}`];
+  if(F.nSec>=3&&sec(hE)!=null)L.push(`다만 지금처럼 대통령의 두 번째 임기였던 ${F.nSec}번은 대선까지 중간값 ${sg(sec(hE))}로 훨씬 약했습니다 — 다시 출마할 수 없는 대통령은 선거 전에 경기를 띄울 이유가 약하다는 풀이가 있습니다`);
+  const w=F.worst; if(w)L.push(`가장 나빴던 때는 ${ymTxt(w.start)}부터 ${ymTxt(w.at)}까지 ${sg(w.v)}였습니다 — 정치 사이클보다 경기 · 금융 충격이 훨씬 크게 움직일 수 있습니다`);
+  const y3=C.years[2], y4=C.years[3];
+  (SCD.views||[]).forEach(v=>L.push(`${v.who}(${md(v.date)})${scU(v.who)} ${v.from===v.to?`${v.from}년`:`${v.from}~${v.to}년`}을 안 좋게 봅니다 — 과거 기록으로는 대선 전 해가 가장 좋았지만(평균 ${sg(y3.all.avg)}), 두 번째 임기의 대선 해는 평균 ${sg(y4.second.avg)}로 약했습니다`));
+  return scRead('미래 · 해석',rt,L);
 }
 function scFlow(){
   const C=SCN.cycle; if(!C||!C.flow||!C.byYear)return '';
-  const F=C.flow, now=C.now, Y=now.year, B=F.band, mA=+C.asof.slice(5,7), hOf=d=>Math.max(0,Math.min(B.length-1,(+d.slice(0,4)-Y)*12+(+d.slice(5,7))-mA));
-  const med=h=>B[h]&&B[h][2], sec=h=>B[h]&&B[h][5];
-  /* 결론 — 대선 무렵까지 · 쉬어 간 해 · 두 번째 임기 · 가장 나빴던 길 */
-  const pe=(C.next||[]).find(e=>e.what==='pres'), hE=pe?hOf(pe.d):null;
-  const hy=yy=>hOf(`${yy}-12-31`), inc=[1,2,3,4].map(i=>({yy:Y+i,v:med(hy(Y+i))-med(i===1?0:hy(Y+i-1))}));
-  const mx=Math.max(...inc.map(x=>x.v)), quiet=inc.filter(x=>x.v<mx/3);
-  const w=F.worst, notes=[];
-  if(F.nSec>=3&&hE!=null&&sec(hE)!=null)notes.push(`이번처럼 두 번째 임기에서 출발한 ${F.nSec}번은 ${sec(hE)<med(hE)?'더 약했습니다':'비슷했습니다'}(대선 무렵 가운데 ${sg(sec(hE))} · 점선)`);
-  if(w)notes.push(`가장 나빴던 길은 ${w.start.slice(0,4)}년 ${+w.start.slice(5,7)}월에 출발해 ${w.at.slice(0,4)}년 ${+w.at.slice(5,7)}월 ${sg(w.v)}까지 빠졌습니다`);
-  (SCD.views||[]).forEach(v=>notes.push(`<b>${v.who}</b>(${md(v.date)})${scJosa(v.who,'은','는')} ${v.from===v.to?`${v.from}년`:`${v.from}~${v.to}년`}이 안 좋을 수 있다고 봅니다(빗금)`));
+  const F=C.flow, now=C.now, Y=now.year;
   /* 언제 사면 좋았나 — 임기 몇 년 차 달 말에 사서 12개월 뒤 */
   const base=C.base, bAv=C.byYear.map(b=>b.avg), bLo=bAv.indexOf(Math.min(...bAv))+1, bHi=bAv.indexOf(Math.max(...bAv))+1;
   const yrsOf=k=>[0,1,2,3,4].map(i=>Y+i).filter(yy=>cyOf(yy)===k).join(' · ');
   const bars=C.byYear.map((b,i)=>{const k=i+1, on=k===now.k;
     return `<div class="cyb${on?' on':''}"><span class="cyk">${k}년 차${on?' <em>지금</em>':''}</span>`+
-      `${meter(b.avg,0,20,{fill:1,cls:on?'on':'',mark:base.avg})}<span class="cyv"><b class="${sc(b.avg)}">${sg(b.avg)}</b><small>오름 ${pUp(b)}%</small></span></div>`;}).join('');
+      `${meter(b.avg,0,20,{fill:1,cls:on?'on':'',mark:base.avg})}<span class="cyv"><b class="${sc(b.avg)}">${sg(b.avg)}</b><small>오른 비율 ${pUp(b)}%</small></span></div>`;}).join('');
   const strip=[0,1,2,3,4].map(i=>{const yy=Y+i;return `<span${i===0?' class="on"':''}><b>${yy}</b>${cyOf(yy)}년 차</span>`;}).join('');
   const views=(SCD.views||[]);
-  return `<div class="mx"><div class="mxt"><span>앞으로 큰 흐름 — 정치 사이클</span><span>S&P500 · 지금 = 0%</span></div>`+
+  return `<div class="mx"><div class="mxt"><span>앞으로 4년 — 과거 ${F.n}번의 흐름</span><span>S&P500 · 지금 = 0%</span></div>`+
     `<div class="flc" id="flc"><svg class="fls" aria-hidden="true"></svg></div><div class="fly" id="fly">${strip}</div>`+
-    `<div class="fll"><span><i class="l"></i>지난 ${F.n}번 가운데 길</span><span><i class="b"></i>절반이 든 범위</span><span><i class="b o"></i>열에 여덟이 든 범위</span>`+
-    (F.nSec>=3?`<span><i class="l d"></i>두 번째 임기 ${F.nSec}번 가운데</span>`:'')+`<span><i class="l k"></i>올해 실제</span>`+
+    `<div class="fll"><span><i class="l"></i>과거 ${F.n}번의 중간값</span><span><i class="b"></i>${F.n}번 중 절반이 든 범위</span><span><i class="b o"></i>10번 중 8번이 든 범위</span>`+
+    (F.nSec>=3?`<span><i class="l d"></i>두 번째 임기 ${F.nSec}번의 중간값</span>`:'')+`<span><i class="l k"></i>올해 실제 S&P500</span>`+
     `<span><i class="t"></i>미국 선거</span><span><i class="c"></i>한국 선거</span>`+
-    views.map(v=>`<span><i class="h"></i>${v.who}: 안 좋을 수 있다</span>`).join('')+`</div>`+ul(notes)+
-    `<div class="cyt cyt2">임기 몇 년 차에 사면 12개월 뒤가 좋았나 <small>(${C.from}~${C.to} 달 말마다)</small></div>${bars}`+
-    `<div class="cyl"><i></i>아무 때나 사면 ${sg(base.avg)}(오름 ${pUp(base)}%) · ${CY_YEAR[bHi]}(${yrsOf(bHi)})가 가장 좋았고 ${CY_YEAR[bLo]}(${yrsOf(bLo)})가 가장 약했습니다</div></div>`;
+    views.map(v=>`<span><i class="h"></i>${v.who}${scI(v.who)} 안 좋게 보는 때</span>`).join('')+`</div>`+
+    `<div class="cyt cyt2">언제 사면 1년 뒤가 좋았나 — 대통령 임기 몇 년 차에 샀나 <small>(${C.from}~${C.to} 달 말마다)</small></div>${bars}`+
+    `<div class="cyl"><i></i>아무 때나 사면 1년 뒤 ${sg(base.avg)}(오른 비율 ${pUp(base)}%) · ${CY_YEAR[bHi]}(${yrsOf(bHi)})에 산 경우가 가장 좋았고, ${CY_YEAR[bLo]}(${yrsOf(bLo)})에 산 경우가 가장 나빴습니다</div></div>`;
 }
 function flowDraw(){
   const box=document.getElementById('flc'), svg=box&&box.querySelector('svg'); if(!svg||!box.offsetParent||!SCN||!SCN.cycle)return;
@@ -2863,45 +2886,45 @@ function flowDraw(){
   if(e2!=null&&F.nSec>=3)g+=`<text class="e2" text-anchor="end" x="${f(PW-3)}" y="${f(Math.min(e2,padT+PH-3))}">${num(last[5])}</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.setAttribute('height',Hh);svg.innerHTML=g;
 }
-/* 선거 달력 — 올해부터 다섯 해: 임기 몇 년 차 · 그해 선거 · 지난 기록 · 누가 어떻게 보나 */
+/* 선거 달력 — 올해부터 다섯 해: 그해 선거 · 과거 이 해의 기록 · 사기 좋았던 달 · 누가 어떻게 보나 (해마다 접고 지금 해만 펼침) */
 function scCal(){
   const C=SCN.cycle; if(!C||!C.years)return '';
-  const now=C.now, Y=now.year, T0=Y-now.k+1, T1=T0+3;
+  const now=C.now, Y=now.year, T0=Y-now.k+1, T1=T0+3, nU=x=>x.up===x.n?`${x.n}번 모두`:`${x.n}번 중 ${x.up}번`;
   const avgs=C.years.map(y=>y.all.avg), hiK=avgs.indexOf(Math.max(...avgs))+1, loK=avgs.indexOf(Math.min(...avgs))+1;
   const top=cyMonths(C,true), bot=cyMonths(C,false);
-  const usLab={pres:'미국 대통령 선거',mid:'미국 중간선거'};
-  const ev=yy=>{   /* 그해 선거 — 미국(scen.py가 셈) · 한국(scenarios.json calendar) */
+  const usLab={pres:'미국 대통령 선거',mid:'미국 중간선거'}, KN={pres:'대통령 선거',gen:'국회의원 선거',local:'지방선거'};
+  const ev=yy=>{
     const out=[];
     (SCD.calendar||[]).filter(e=>+e.d.slice(0,4)===yy).forEach(e=>{const k=C.kr&&C.kr[e.kr], b=C.kr&&C.kr.base6;
-      out.push(`<b>${e.d.length>7?md(e.d):`${+e.d.slice(5,7)}월`} ${e.what}</b>`+(e.note?` <small>(${e.note})</small>`:'')+
-        (k&&b?` — 선거 뒤 6개월 한국 주가는 ${nUp(k.a6)} 올랐습니다(아무 때는 ${pUp(b)}%)${k.p6>0.1?' · 우연과 구별하기 어렵습니다':''}`:''));});
+      out.push(`<b>${e.d.length>7?md(e.d):`${+e.d.slice(5,7)}월`} ${e.what}</b>`+(e.note?` <small>(${e.note})</small>`:''));
+      if(k&&b)out.push(`과거 ${KN[e.kr]} 뒤 6개월 동안 한국 주가는 ${nU(k.a6)} 올랐습니다(아무 때는 오른 비율 ${pUp(b)}%)${k.p6>0.1?' — 우연과 구별하기 어려운 정도입니다':''}`);});
     (C.next||[]).filter(e=>+e.d.slice(0,4)===yy).forEach(e=>out.push(`<b>${md(e.d)} ${usLab[e.what]}</b>`));
-    if(cyOf(yy)===1&&yy>Y)out.push('<b>1/20 대통령 취임</b>');
+    if(cyOf(yy)===1&&yy>Y)out.push('<b>1/20 새 대통령 취임</b>');
     return out;
   };
   const row=yy=>{const k=cyOf(yy), y=C.years[k-1], inT=yy<=T1, isNow=yy===Y, L=[];
-    if(isNow){
-      if(now.elec&&+now.elec.slice(0,4)===Y){const a=C.after[String(now.elecK)];
-        L.push(`${md(now.elec)} ${now.elecK===4?'대통령 선거':'중간선거'}가 지났습니다 — S&P500은 올해 <b class="${sc(now.ytd)}">${sg(now.ytd)}</b> · 선거날보다 <b class="${sc(now.since)}">${sg(now.since)}</b>`);
-        if(a)L.push(`선거날에서 1년 뒤 ${nUp(a.all)} 올랐습니다(평균 ${sg(a.all.avg)})`+(now.second&&a.second?` · 두 번째 임기만 보면 ${nUp(a.second)} · 평균 ${sg(a.second.avg)}`:''));
-      } else L.push(`S&P500은 올해 <b class="${sc(now.ytd)}">${sg(now.ytd)}</b> · 그해(1월 → 12월) 지난 기록 ${nUp(y.all)} 올랐습니다(평균 ${sg(y.all.avg)})`);
+    if(isNow&&now.elec&&+now.elec.slice(0,4)===Y){const a=C.after[String(now.elecK)], en=now.elecK===4?'대통령 선거':'중간선거';
+      L.push(`${md(now.elec)} ${en}${scI(en)} 지났습니다 — S&P500은 올해 <b class="${sc(now.ytd)}">${sg(now.ytd)}</b>, 선거날보다 <b class="${sc(now.since)}">${sg(now.since)}</b>입니다`);
+      if(a){L.push(`과거 ${en}날에 샀다면 1년 뒤 ${nU(a.all)} 올랐습니다(평균 ${sg(a.all.avg)})`);
+        if(now.second&&a.second)L.push(`두 번째 임기였던 때만 보면 ${nU(a.second)} 올랐습니다(평균 ${sg(a.second.avg)})`);}
     } else {
+      if(isNow)L.push(`S&P500은 올해 <b class="${sc(now.ytd)}">${sg(now.ytd)}</b>입니다`);
+      L.push(`과거 이 해에는 ${nU(y.all)} 올랐고, 평균 ${sg(y.all.avg)}${k===hiK?'로 네 해 가운데 가장 좋았습니다':k===loK?'로 네 해 가운데 가장 나빴습니다':'였습니다'}`);
       const sub=inT&&now.second?['두 번째 임기',y.second]:!inT&&now.second?['첫 임기',y.first]:null;
-      L.push(`그해(1월 → 12월) ${nUp(y.all)} 올랐습니다(평균 ${sg(y.all.avg)}${k===hiK?' — 네 해 가운데 가장 강함':k===loK?' — 네 해 가운데 가장 약함':''})`+
-        (sub&&sub[1]?` · ${sub[0]}만 보면 ${nUp(sub[1])} · 평균 ${sg(sub[1].avg)}${sub[1].min<-20?`(가장 나쁜 해 ${sg(sub[1].min)})`:''}`:''));
+      if(sub&&sub[1])L.push(`${sub[0]}였던 해만 보면 ${nU(sub[1])} 올랐고 평균 ${sg(sub[1].avg)}였습니다${sub[1].min<-20?`(가장 나쁜 해 ${sg(sub[1].min)})`:''}`);
     }
-    if(top&&top.k===k)L.push(`${!isNow&&k===loK?'그해가 약했던 만큼 ':''}이해 ${top.mons.join(' · ')}월 말에 사면 12개월 뒤가 가장 좋았습니다(평균 ${sg(top.lo)} ~ ${sg(top.hi)})`);
-    if(bot&&bot.k===k)L.push(`이해 ${bot.mons.join(' · ')}월 말에 사면 12개월 뒤가 가장 약했습니다(평균 ${sg(bot.lo)} ~ ${sg(bot.hi)})`);
+    if(top&&top.k===k)L.push(`이 해 ${top.mons.join(' · ')}월 말에 샀다면 1년 뒤가 가장 좋았습니다(평균 ${sg(top.lo)} ~ ${sg(top.hi)})`);
+    if(bot&&bot.k===k)L.push(`이 해 ${bot.mons.join(' · ')}월 말에 샀다면 1년 뒤가 가장 나빴습니다(평균 ${sg(bot.lo)} ~ ${sg(bot.hi)})`);
     (SCD.views||[]).filter(v=>yy>=v.from&&yy<=v.to).forEach(v=>L.push(`<b>${v.who}</b>(${md(v.date)}): ${v.text}`));
     const op=CALOPEN[yy]!=null?CALOPEN[yy]:isNow;
-    return `<details class="cle${isNow?' now':''}" data-y="${yy}"${op?' open':''}><summary><i></i><div class="clh"><b>${isNow?'지금 · ':''}${yy}년</b><span>임기 ${k}년 차 — ${CY_NAME[k]}</span></div></summary>${ul([...ev(yy),...L])}</details>`;};
-  return `<div class="mx"><div class="mxt"><span>선거 달력</span><span>그해 지난 기록 · S&P500 ${C.from}~${C.to}</span></div>`+
+    return `<details class="cle${isNow?' now':''}" data-y="${yy}"${op?' open':''}><summary><i></i><div class="clh"><b>${isNow?'지금 · ':''}${yy}년</b><span>${CY_YEAR[k]} · 임기 ${k}년 차</span></div></summary>${ul([...ev(yy),...L])}</details>`;};
+  return `<div class="mx"><div class="mxt"><span>선거 달력</span><span>과거 기록은 그해 1월 → 12월</span></div>`+
     `<div class="cal">${[0,1,2,3,4].map(i=>row(Y+i)).join('')}</div></div>`;
 }
 /* 정치 사이클 — 지난 기록(접는 칸) */
 function scCycFold(){
   const C=SCN.cycle; if(!C||!C.years)return '';
-  const now=C.now, r=(t,x)=>x?`<small>${t} ${nUp(x)} 오름 · 평균 ${sg(x.avg)} · 가운데 ${sg(x.med)} · 가장 나쁜 해 ${sg(x.min)}</small>`:'';
+  const now=C.now, r=(t,x)=>x?`<small>${t} ${nUp(x)} 오름 · 평균 ${sg(x.avg)} · 중간값 ${sg(x.med)} · 가장 나쁜 해 ${sg(x.min)}</small>`:'';
   const yrs=C.years.map(y=>`<div class="sgr"><div><b>${y.k}년 차 — ${CY_NAME[y.k]}</b>${r(`${C.from}~${C.to}`,y.all)}${r('두 번째 임기',y.second)}${r('첫 임기',y.first)}${r(`1929~1967`,y.old)}`+
     `${y.k>=3&&y.secondYears.length?`<small>두 번째 임기의 ${y.k}년 차: ${y.secondYears.map(([a,b])=>`${a} ${sg(b)}`).join(' · ')}</small>`:''}</div></div>`).join('');
   const ms=C.months.filter(Boolean).map(v=>v[0]), lo=Math.min(...ms), hi=Math.max(...ms), cm=Math.floor(now.k-1)*12+(+C.asof.slice(5,7));
@@ -2909,13 +2932,13 @@ function scCycFold(){
     return `<i${c===cm?' class="cur"':''} style="opacity:${v?(0.12+0.88*(v[0]-lo)/(hi-lo)).toFixed(2):0}" title="${k}년 차 ${j+1}월 ${v?sg(v[0]):''}"></i>`;}).join('')).join('')}</div>`+
     `<div class="cyx"><span>1월</span><span>6월</span><span>12월</span></div>`;
   const aft=['2','4'].map(k=>{const a=C.after[k];return a?`<div class="sgr"><div><b>${k==='2'?'중간선거날':'대통령 선거날'} → 1년 뒤</b>${r('모든 임기',a.all)}${r('두 번째 임기',a.second)}${r('첫 임기',a.first)}</div></div>`:'';}).join('')+
-    (C.low&&C.low.after?`<div class="sgr"><div><b>중간선거 해에 가장 낮았던 날 → 1년 뒤</b><small>${nUp(C.low.after)} 오름 · 평균 ${sg(C.low.after.avg)} · 가장 적게 ${sg(C.low.after.min)}</small><small>그날까지 그 전 고점보다 가운데 ${sg(C.low.dd.med)} · 가장 깊게 ${sg(C.low.dd.min)} 빠졌습니다 — 지나고 나서야 아는 날이라 그날 사기는 어렵습니다</small></div></div>`:'');
+    (C.low&&C.low.after?`<div class="sgr"><div><b>중간선거 해에 가장 낮았던 날 → 1년 뒤</b><small>${nUp(C.low.after)} 오름 · 평균 ${sg(C.low.after.avg)} · 가장 적게 ${sg(C.low.after.min)}</small><small>그날까지 그 전 고점보다 중간값 ${sg(C.low.dd.med)} · 가장 깊게 ${sg(C.low.dd.min)} 빠졌습니다 — 지나고 나서야 아는 날이라 그날 사기는 어렵습니다</small></div></div>`:'');
   const KN={pres:'대통령 선거',gen:'국회의원 선거',local:'지방선거'};
-  const kr=C.kr?['pres','gen','local'].map(t=>{const k=C.kr[t], q=x=>x?`가운데 ${sg(x.med)} · 오름 ${x.up}/${x.n}`:'—';
+  const kr=C.kr?['pres','gen','local'].map(t=>{const k=C.kr[t], q=x=>x?`중간값 ${sg(x.med)} · 오름 ${x.up}/${x.n}`:'—';
     return `<div class="sgr"><div><b>${KN[t]}</b><small>선거 전 6개월 ${q(k.b6)}</small><small>선거 뒤 6개월 ${q(k.a6)} · 선거 뒤 12개월 ${q(k.a12)}</small>`+
       `<small>선거 뒤 6개월 해마다: ${k.rows.filter(x=>x[2]!=null).map(x=>`${x[0].slice(0,4)} ${sg(x[2])}`).join(' · ')}</small>`+
       `<small>아무 달 n개를 뽑았을 때와 다를 확률로 보면 ${k.p6>0.1?'우연과 구별하기 어렵습니다':'우연이라 보기 어렵습니다'} (p ${k.p6})</small></div></div>`;}).join('')+
-    `<div class="sgr"><div><b>아무 때(${C.kr.from}~)</b><small>6개월 ${`가운데 ${sg(C.kr.base6.med)} · 오름 ${pUp(C.kr.base6)}%`} · 12개월 가운데 ${sg(C.kr.base12.med)} · 오름 ${pUp(C.kr.base12)}%</small></div></div>`:'';
+    `<div class="sgr"><div><b>아무 때(${C.kr.from}~)</b><small>6개월 ${`중간값 ${sg(C.kr.base6.med)} · 오름 ${pUp(C.kr.base6)}%`} · 12개월 중간값 ${sg(C.kr.base12.med)} · 오름 ${pUp(C.kr.base12)}%</small></div></div>`:'';
   const t0=C.test[0], t1=C.test[1];
   return dsec('scy','정치 사이클 — 지난 기록',
     blk(`해마다 S&P500 <small>(1월 → 12월)</small>`,yrs)+
@@ -2929,6 +2952,7 @@ function scCycFold(){
       `두 번째 임기(${C.years[2].second.n}번)는 3년 차가 평균 ${sg(C.years[2].second.avg)}로 첫 임기(${sg(C.years[2].first.avg)})보다 약했고, 대선 해는 평균 ${sg(C.years[3].second.avg)}(첫 임기 ${sg(C.years[3].first.avg)})였습니다 — 다시 나올 수 없는 대통령은 대선 전에 경기를 띄울 까닭이 약하다는 풀이가 있지만, 몇 번 안 돼 확실하지 않습니다`]))+
     blk('읽는 법',ul([
       'S&P500 가격 지수(배당 뺌) · 해마다는 앞 해 마지막 종가 → 그해 마지막 종가',
+      '중간값: 여러 번을 줄 세웠을 때 한가운데 값 — 아주 좋았던 해 · 나빴던 해 하나에 덜 휘둘립니다',
       '임기 몇 년 차: 대선이 있는 해가 4년 차, 다음 해(취임)가 1년 차, 그다음이 2년 차(중간선거) · 3년 차(대선 전 해)입니다',
       '두 번째 임기: 다시 뽑힌 대통령의 임기(1951년 연임 제한 뒤 — 다음 대선에 못 나옴). 지금 임기(2025~2028)도 두 번째 임기입니다',
       '한국: OECD 한국 주가지수(달 평균 · FRED) — 직선 대통령 선거(1987~) · 국회의원 선거 · 지방선거',
@@ -2936,50 +2960,67 @@ function scCycFold(){
       '지난 기록이 앞날을 정하지 않습니다. 정치 사이클은 경향일 뿐이고 금리 · 경기 · 지금 시장 상태가 더 크게 움직일 수 있습니다. 옐로우닷 · 옐로우업다운 계산과 상관없고 사고팔라는 신호가 아닙니다']))
   );
 }
-/* 시나리오 탭 안 알약 탭 (2026-11-30 사용자: 아래로 너무 길어지지 않게 알약 탭으로 구분) — 탭마다 결론 한 줄 + 그 탭의 칸 + 그 탭에 닿는 접는 칸 */
-const SCT_LIST=[['now','지금'],['year','지난 1년'],['next','앞으로']];
+/* 시나리오 탭 안 알약 탭 (2026-11-30 사용자: 아래로 너무 길어지지 않게 알약 탭으로 · 같은 날 이름은 현재 · 과거 · 미래) —
+   탭마다 맨 위 해석 칸(결론 한 줄 + 그 뜻) → 그 탭의 칸 → 그 탭에 닿는 접는 칸 */
+const SCT_LIST=[['now','현재'],['year','과거'],['next','미래']];
 let SCT='now';
 const CALOPEN={};   /* 선거 달력 해마다 펼침(누른 대로 기억 · 처음엔 지금 해만) */
-function scYearHead(S){   /* 지난 1년 결론 — 가장 자주 가까웠던 상태 · 가장 가까운 상태가 바뀐 횟수 */
-  const past=S.filter(x=>!x.now), cnt={}; let none=0, ch=0;
+function scYearRead(S){   /* 과거 · 해석 — 지난 1년 시장의 모습이 얼마나 자주 바뀌었나, 시나리오 신호가 어디로 옮겨 갔나, 그래서 무엇을 봐야 하나 */
+  const past=S.filter(x=>!x.now), H=SCN.stateHist, cnt={}; let none=0, ch=0;
   past.forEach(x=>{const t=x.state&&x.state.top.length?x.state.top:null; if(!t){none++;return;} t.forEach(k=>cnt[k]=(cnt[k]||0)+1);});
   for(let i=1;i<S.length;i++){const a=S[i-1].state, b=S[i].state, A=a&&a.top||[], B=b&&b.top||[];
     if(!(A.length===0&&B.length===0)&&!A.some(k=>B.includes(k)))ch++;}
-  const ord=Object.entries(cnt).sort((a,b)=>b[1]-a[1]); if(!ord.length)return `지난 ${past.length}달 말에는 뚜렷하게 가까운 시장 상태가 없었습니다.`;
-  const mx=ord[0][1], tops=ord.filter(x=>x[1]===mx).map(x=>`'${scName(x[0])}'`);
-  return `지난 ${past.length}달 말 가운데 ${tops.join(' · ')}에 가장 자주 가까웠고(${mx}번), 가장 가까운 상태가 ${ch}번 바뀌어 ${ch>=past.length/2?'한 상태가 오래 이어지지 않았습니다':'한 상태가 이어진 때가 많았습니다'}.`+
-    (none?` 뚜렷한 상태가 없던 달은 ${none}번입니다.`:'');
+  const ord=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  const many=ch>=past.length/2;
+  const rt=!ord.length?`지난 ${past.length}달은 뚜렷한 시장의 모습이 없던 때였습니다.`
+    :many?`지난 1년은 시장의 모습이 한두 달마다 바뀐, 뚜렷한 큰 흐름이 없는 해였습니다.`
+    :`지난 1년은 '${scName(ord[0][0])}' 모습이 이어진 때가 많았습니다.`;
+  const L=[];
+  if(ord.length)L.push(`${past.length}달 가운데 ${ord.map(([k,n])=>`'${scName(k)}' ${n}번`).join(' · ')}${none?` · 뚜렷하지 않음 ${none}번`:''}이었고, 가장 가까운 모습이 ${ch}번 바뀌었습니다`);
+  const ratio=(x,id)=>{const c=x.scen.find(q=>q.id===id);return c&&c.of?c.n/c.of:0;}, avg=a=>a.reduce((p,v)=>p+v,0)/(a.length||1);
+  const rec=S.slice(-3), prev=S.slice(-9,-3);
+  if(prev.length>=3){const df=SCN.scen.map(c=>({c,d:avg(rec.map(x=>ratio(x,c.id)))-avg(prev.map(x=>ratio(x,c.id)))}));
+    const ups=df.filter(x=>x.d>=0.15).sort((a,b)=>b.d-a.d), dns=df.filter(x=>x.d<=-0.15).sort((a,b)=>a.d-b.d);
+    const TONE={'2':'good','3':'bad','4':'bad','5':'bad'}, badUp=ups.some(x=>TONE[x.c.id]==='bad'), goodDn=dns.some(x=>TONE[x.c.id]==='good'), goodUp=ups.some(x=>TONE[x.c.id]==='good'), badDn=dns.some(x=>TONE[x.c.id]==='bad');
+    const tone=badUp&&!goodUp?(goodDn?' — 바라는 쪽(②)은 줄고 걱정하는 쪽 신호가 늘었다는 뜻입니다':' — 걱정하는 쪽 신호가 늘었다는 뜻입니다'):goodUp&&!badUp?(badDn?' — 걱정하는 쪽은 줄고 바라는 쪽(②) 신호가 늘었다는 뜻입니다':' — 바라는 쪽(②) 신호가 늘었다는 뜻입니다'):'';
+    if(ups.length||dns.length)L.push(`최근 석 달은 그 앞 여섯 달보다 ${ups.length?ups.map(x=>scShort(x.c)).join(' · ')+' 쪽 신호가 늘':''}${ups.length&&dns.length?'고 ':''}${dns.length?dns.map(x=>scShort(x.c)).join(' · ')+' 쪽이 줄':''}었습니다${tone}`);}
+  if(H){const sv=Object.values(H.states), r3=sv.reduce((a,v)=>a+v.long,0), rA=sv.reduce((a,v)=>a+v.runs,0), m=sv.map(v=>v.f3.med);
+    L.push(`2000년 뒤로 봐도 한 모습이 석 달 넘게 이어진 건 열에 한 번꼴(${rA}번 중 ${r3}번)이었고, 어느 모습 뒤에도 석 달 S&P500은 평소와 비슷했습니다(중간값 ${sg(Math.min(...m))} ~ ${sg(Math.max(...m))} · 평소 ${sg(H.f3.med)})`);
+    L.push("그래서 시장의 모습은 '지금 무엇이 오르고 내리나'를 보여 줄 뿐 앞날을 맞히지는 못합니다 — 한 달 모습보다 몇 달 이어지는지, 시나리오 신호가 쌓이는지를 보는 편이 낫습니다");}
+  return scRead('과거 · 해석',rt,L);
 }
 function scnBody(){
   if(!SCN||!SCD)return `<div class="dstamp">${SCN===false||SCD===false?'시나리오 자료가 아직 없습니다. 다음 종가 수집(한국 아침 6시 16분쯤 · 서머타임 5시 16분쯤) 때 만들어집니다.':'시나리오 자료를 불러오는 중입니다.'}</div>`;
   const S=scSnaps();
   if(SCT==='year')return S.length<2?'<div class="dstamp">지난 달 지도가 아직 없습니다. 다음 종가 수집 때 만들어집니다.</div>':
-    `<div class="dhead1">${scYearHead(S)}</div>`+scTime(S)+
-    dsec('sct','지난 1년 기준',ul([
-      '달마다 마지막 거래일의 지도를 그때 이미 나와 있던 자료로 다시 셉니다 — 물가는 관측 달 뒤 약 2달, 고용은 5주, 생산성 · GDP는 4달 뒤에 나와서 그만큼 늦춰 셉니다',
-      '막대 높이는 그 시나리오의 맞는 신호 비율이고, 진하기는 지도 칸 테두리와 같습니다 — 절반 넘음 진하게 · 30% 넘음 중간 · 그 아래 옅게',
-      '줄을 누르면 지금 탭의 그 달 지도로 갑니다. 지도의 작은 숫자는 앞 달 말에 맞던 신호 수이고, 지금은 지난달 말과 견줍니다',
-      '가장 가까운 상태가 바뀐 횟수: 앞 달 말과 가장 가까운 상태가 하나도 겹치지 않은 달의 수(지금 포함)',
+    scYearRead(S)+scTime(S)+
+    dsec('sct','과거 계산 기준',ul([
+      '달마다 마지막 거래일의 지도를 그때 이미 나와 있던 자료로 다시 셉니다 — 물가는 관측 달 뒤 약 2달, 일자리는 5주, 생산성 · GDP는 4달 뒤에 나와서 그만큼 늦춰 셉니다',
+      '막대 높이는 그 시나리오 신호 가운데 맞는 비율이고, 진하기는 지도 칸과 같습니다 — 60% 넘음 진하게(뚜렷함) · 40% 넘음 중간(반쯤) · 그 아래 옅게',
+      '줄을 누르면 현재 탭의 그 달 지도로 갑니다. 지도의 \'한 달 전\'은 그 앞 달 말의 신호 수이고, 지금은 지난달 말과 견줍니다',
+      '가장 가까운 모습이 바뀐 횟수: 앞 달 말과 가장 가까운 모습이 하나도 겹치지 않은 달의 수(지금 포함)',
+      '2000년 뒤 기록: 2000년 10월부터 지난달 말까지 달마다 같은 규칙으로 센 시장의 모습과, 그 달 말에 샀다면 석 달 뒤 S&P500',
       '하이일드 스프레드는 FRED가 최근 3년치만 줘서, 지난 달 지도의 \'3년 중 낮은 쪽 1/4\'은 그때까지 받은 기간(2023년 11월부터)으로 셉니다']));
-  if(SCT==='next')return `<div class="dhead1">${scFlowHead()}</div>`+scFlow()+scCal()+
+  if(SCT==='next')return scNextRead()+scFlow()+scCal()+
     dsec('scw',`월가아재 전망 <small>(${md(SCD.wolga.date)})</small>`,ul(SCD.wolga.lines))+scCycFold();
-  return `<div class="dhead1">${scHead(S)}</div>`+scMap(S)+
+  return scNowRead(S)+scMap(S)+
     dsec('scc','시나리오를 보는 법',ul(SCD.common))+
     dsec('scp','포트폴리오 규칙과 닿는 것',ul([...SCD.rules,`계좌: ${SCD.accounts}`]))+
-    dsec('scn','지금 숫자',SCN.nums.map(r=>`<div class="sgr"><div><b>${r.name}</b> <small style="display:inline">${r.date}</small><small>지금 <b>${r.now}</b> · 3개월 전 ${r.p3} · 1년 전 ${r.p12}</small></div></div>`).join(''))+
-    dsec('scb','점검판 기준',ul([
+    dsec('scn','지금 숫자',SCN.nums.map(r=>`<div class="sgr"><div><b>${r.name}</b> <small style="display:inline">${r.date}</small>${r.desc?`<small>${r.desc}</small>`:''}<small>지금 <b>${r.now}</b> · 3개월 전 ${r.p3} · 1년 전 ${r.p12}</small></div></div>`).join(''))+
+    dsec('scb','계산 기준',ul([
       '판단을 돕는 화면이고 사고팔라는 신호가 아닙니다. 옐로우닷 · 옐로우업다운 계산과는 상관없습니다',
-      '<b>●</b> 그 시나리오 쪽 · <b>○</b> 반대 쪽 · <b>–</b> 아직 애매하거나 자료가 없음. 시나리오마다 ●의 수를 셉니다(신호 수가 시나리오마다 달라 수만 견주지 않습니다)',
-      '지도의 칸을 누르면 아래에 그 칸의 가지가 펼쳐집니다 — 가운데는 그 달의 시장 상태, ①~⑤는 신호 · 사용자 생각 · 우리 계좌입니다. ◀ ▶로 지난 12달 말 지도를 넘겨 봅니다(기준은 지난 1년 탭)',
-      '갈림길(\'이게 바뀌면 더 가까워집니다\'): 아직 ●가 아닌 신호를 –(기준에 가까운 쪽) → ○(반대 쪽) → 자료 없음 차례로 두고, ●가 되려면 무엇이 바뀌어야 하는지 적었습니다',
+      '시나리오마다 신호를 4~7개 두고 ●(이 시나리오 쪽) · ○(반대쪽) · –(애매하거나 자료 없음)를 셉니다. 신호 수가 시나리오마다 달라 비율로 견주고, 60% 넘으면 \'뚜렷함\' · 40% 넘으면 \'반쯤\' · 20% 넘으면 \'조금\' · 그 아래는 \'약함\'이라 씁니다(지도 칸 테두리도 60% 넘으면 굵게 · 40% 넘으면 파랗게)',
+      '지도의 칸을 누르면 아래에 그 칸이 펼쳐집니다 — 가운데는 시장의 모습, ①~⑤는 신호 · 내 생각 · 우리 계좌입니다. ◀ ▶로 지난 12달 말 지도를 넘겨 봅니다(기준은 과거 탭)',
+      '\'아직 아닌 신호\'는 애매한 것(–) → 반대쪽(○) → 자료 없음 차례로 두고, ●가 되려면 무엇이 바뀌어야 하는지 적었습니다',
       '3개월은 91일 전, 한 달은 30일 전 값과 견줍니다. 고점은 받은 자료 전체에서 가장 높은 종가입니다',
-      '지금 시장 상태: 한 달 새 값이 ±1%(10년 금리는 ±0.1%p) 안이면 그대로로 보고, 세 가지 모습 가운데 두 가지 넘게 맞는 상태를 고릅니다. 같은 수면 모두 적습니다',
+      '시장의 모습: 한 달 새 주식 · 반도체 · 금 · 구리가 ±1%, 10년 금리가 ±0.1%p 넘게 움직였는지로 네 가지 모습의 특징 3개 가운데 몇 개가 맞나 셉니다. 2개 넘게 맞는 모습 가운데 가장 많이 맞는 것을 고르고, 같으면 모두 적습니다',
+      '\'평소 한 달 움직임\': 2000년 뒤 달마다 30일 변화의 표준편차(흔히 움직이는 폭) — S&P500 4.4% · 반도체 9.2% · 금 4.9% · 구리 7.4% · 10년 금리 0.26%p쯤. 해석 칸의 \'이번처럼 크게\'는 그 모습의 방향이 모두 이 폭보다 클 때입니다',
       '③의 \'금리가 오르는데 달러가 약해짐\'은 ①과 가르는 신호입니다 — 둘 다 금리가 오르지만, 보통은 금리가 오르면 달러도 강해집니다',
-      '⑤ 돈이 마름은 지금 시장 상태의 \'시장에 돈이 마름\'을 짧은 충격으로 따로 센 것이고, 부도 걱정 급증은 상황판 빨간 점과 같은 기준(LQD가 IEF보다 2주 수익이 1.7%p 넘게 뒤처짐)입니다',
+      '⑤ 돈이 마름은 시장의 모습 \'시장에 돈이 마름\'을 짧은 충격으로 따로 센 것이고, 부도 걱정 급증은 상황판 빨간 점과 같은 기준(회사채 ETF가 국채 ETF보다 2주 수익이 1.7%p 넘게 뒤처짐)입니다',
       'AI 투자 금액(빅테크 분기 설비투자)은 받을 곳이 없어 아직 신호에 넣지 않았습니다',
-      '내 메모: 생각나는 것을 말씀해 주시면 그 가지(가운데 시장 상태 또는 ①~⑤)에 날짜와 함께 붙여 둡니다',
-      '자료: FRED(물가 · 기대 인플레 · 금리 · 실질금리 · 기간 프리미엄 · 금리차 · 고용 · 생산성 · GDP · 하이일드 스프레드)와 야후(S&P500 · 반도체 · 금 · 구리 · 유가 · 달러지수 · 원달러 · VIX · LQD · IEF). 날마다 종가 수집 때 함께 셉니다(scen.py)',
-      `시나리오 이름 · 사용자 판단 · 사용자 생각 · 우리 계좌 · 월가아재 전망 · 틀 밖의 상황은 포트폴리오 채널이 ${md(SCD.updated)}에 넘긴 자료입니다. 포트폴리오의 시나리오 글은 분기 점검 때(2 · 5 · 8 · 11월)만 바뀝니다. 신호와 기준은 Claude가 제안한 것이라 함께 고쳐 갈 수 있습니다`]));
+      '내 메모: 생각나는 것을 말씀해 주시면 그 칸(가운데 시장의 모습 또는 ①~⑤)에 날짜와 함께 붙여 둡니다',
+      '자료: FRED(물가 · 기대 인플레 · 금리 · 실질금리 · 기간 프리미엄 · 금리차 · 일자리 · 생산성 · GDP · 하이일드 스프레드)와 야후(S&P500 · 반도체 · 금 · 구리 · 유가 · 달러지수 · 원달러 · VIX · LQD · IEF). 날마다 종가 수집 때 함께 셉니다(scen.py)',
+      `시나리오 이름 · 내 판단 · 내 생각 · 우리 계좌 · 월가아재 전망 · 시나리오 밖의 경우는 포트폴리오 채널이 ${md(SCD.updated)}에 넘긴 자료입니다(분기 점검 때 2 · 5 · 8 · 11월에만 바뀜). 신호와 기준, 해석 칸의 풀이는 Claude가 쓴 것이라 함께 고쳐 갈 수 있습니다`]));
 }
 /* 맨 위 '시나리오' 탭 — 점검판 전체 */
 function renderScn(){
@@ -2988,7 +3029,7 @@ function renderScn(){
   el.querySelectorAll('details.cle').forEach(x=>CALOPEN[x.dataset.y]=x.open);
   if(!SCT_LIST.some(t=>t[0]===SCT))SCT='now';
   el.innerHTML=(SCN&&SCD?`<div class="tabs" style="padding:0 0 8px">${SCT_LIST.map(t=>`<button class="tab${t[0]===SCT?' on':''}" data-st="${t[0]}">${t[1]}</button>`).join('')}</div>`+
-    `<div class="dstamp"><b>${md(SCN.asof)}</b> 미국 종가 기준 · 물가 · 고용 · 성장은 발표된 마지막 달 · 분기</div>`:'')+scnBody();
+    `<div class="dstamp"><b>${md(SCN.asof)}</b> 미국 장 마감 기준 · 물가 · 일자리 · 경기 숫자는 가장 최근 발표</div>`:'')+scnBody();
   minusFix(el);requestAnimationFrame(()=>{mmLines();flowDraw();});
 }
 document.getElementById('vScn').onclick=e=>{
