@@ -720,6 +720,11 @@ class Cycle(unittest.TestCase):
         self.assertEqual((n['year'], n['k'], n['second'], n['elec'], n['elecK']), (2026, 2, True, '2026-11-03', 2))
         self.assertEqual([x['d'] for x in C['next']], ['2028-11-07', '2030-11-05'])
         self.assertTrue(all(c['what'] in ('pres', 'mid') for c in C['next']))
+        F = C['flow']                                                   # 같은 때(중간선거 해 11월 말)에서 출발한 길
+        self.assertEqual((F['cm'], F['h'], F['n'], F['nSec']), (23, 49, 19, 6))
+        self.assertEqual(F['band'][0][:6], [0.0] * 6); self.assertEqual(len(F['band']), 50)
+        self.assertEqual(F['starts'][0], '1950-11'); self.assertEqual(F['past'][-1], ['2026-11-27', 0.0])
+        self.assertTrue(F['band'][12][2] > 0)                           # 가짜 자료는 모두 오른다
 
 
 class PreQuote(unittest.TestCase):

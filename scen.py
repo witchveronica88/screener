@@ -433,10 +433,43 @@ def cycle(spx, krm, asof):
         kr['base12'] = stat([(mc[i + 12] / mc[i] - 1) * 100 for i in range(len(mc) - 12)])
         kr['from'] = md_[0][:4]
     nxt = [{'d': us_eday(y), 'what': 'pres' if y % 4 == 0 else 'mid'} for y in range(Y, Y + 6) if y % 2 == 0 and us_eday(y) > asof]
+    # 앞으로 큰 흐름 — 지금과 같은 임기 몇 번째 달(달 말)에서 출발한 지난 임기들의 길(출발 = 0%) · 4년 뒤 12월까지.
+    # 모두(19번 · 범위) · 이번처럼 두 번째 임기에서 출발한 길(가운데) · 올해 실제 길(주마다, 지금 = 0%)
+    cm = (k - 1) * 12 + int(asof[5:7])
+    H = 48 + 12 - int(asof[5:7])
+    paths = {}
+    for i, key in enumerate(mk):
+        y = int(key[:4])
+        if key >= f'{CY_FROM}-01' and (cyear(y) - 1) * 12 + int(key[5:7]) == cm:
+            paths[key] = [(me[mk[i + h]] / me[key] - 1) * 100 for h in range(H + 1) if i + h < len(mk)]
+    def q(v, p):
+        v = sorted(v); x = (len(v) - 1) * p; a = int(x); b = min(a + 1, len(v) - 1)
+        return round(v[a] + (v[b] - v[a]) * (x - a), 1)
+    is2 = lambda key: int(key[:4]) - cyear(int(key[:4])) in SECOND
+    band = []
+    for h in range(H + 1):
+        v = [p[h] for p in paths.values() if len(p) > h]
+        v2 = [p[h] for key, p in paths.items() if len(p) > h and is2(key)]
+        band.append([q(v, .1), q(v, .25), q(v, .5), q(v, .75), q(v, .9), q(v2, .5) if len(v2) >= 3 else None, len(v), len(v2)] if len(v) >= 5 else None)
+    wk = {}
+    for d, c in s:
+        if d >= f'{Y - 1}-12-31':
+            wk[datetime.date.fromisoformat(d).isocalendar()[:2]] = (d, c)
+    y0 = max((d, c) for d, c in s if d < f'{Y}-01-01')                      # 지난해 마지막 종가에서 시작
+    past = [[d, round((c / s[-1][1] - 1) * 100, 1)] for d, c in [y0] + [x for x in sorted(wk.values()) if x[0] > y0[0]]]
+    if past[-1][0] != s[-1][0]:
+        past.append([s[-1][0], 0.0])
+    lo_k = min(paths, key=lambda key: min(paths[key])) if paths else None
+    worst = None
+    if lo_k:
+        j = paths[lo_k].index(min(paths[lo_k])); i0 = mk.index(lo_k)
+        worst = {'start': lo_k, 'at': mk[i0 + j], 'v': round(paths[lo_k][j], 1), 'second': is2(lo_k)}
+    flow = {'cm': cm, 'h': H, 'band': band, 'past': past, 'n': len(paths), 'nSec': sum(1 for key in paths if is2(key)),
+            'worst': worst, 'starts': sorted(paths)}
     return {'asof': asof, 'from': CY_FROM, 'to': Y - 1, 'years': years, 'after': after,
             'low': {'after': stat([a for a, b in low]), 'dd': stat([b for a, b in low])},
             'months': months, 'byYear': by_year, 'base': stat([x for v in fwd.values() for x in v]),
-            'test': [ptest(CY_FROM), ptest(1968)], 'now': now, 'kr': kr, 'next': nxt}
+            'test': [ptest(CY_FROM), ptest(1968)], 'now': now, 'kr': kr, 'next': nxt, 'flow': flow}
 
 
 HIST = 12   # 지난 달 지도 수(달마다 마지막 거래일)
