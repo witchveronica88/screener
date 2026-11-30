@@ -431,7 +431,7 @@ details.fold[open]>summary::after{content:'－'}
 .views button{flex:1;background:var(--s1);border:1px solid var(--bd);color:var(--ink3);border-radius:8px;
               padding:8px 0;font-size:var(--fs-s);cursor:pointer}
 .views button.on{background:var(--on);border-color:var(--on);color:var(--onInk);font-weight:600}
-#vDesk{padding:12px 12px 0}
+#vDesk,#vScn{padding:12px 12px 0}
 .dstamp{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh);padding:0 4px 10px}
 .dcard{background:var(--s1);border:1px solid var(--bd);border-left:4px solid var(--bd2);border-radius:14px;
        padding:16px 16px 8px;margin-bottom:12px;overflow-wrap:anywhere}
@@ -542,7 +542,25 @@ details.fold[open]>summary::after{content:'－'}
 .mxm[data-dt],.mxm[data-view],.sgl[data-dt]{cursor:pointer}
 .mxm .mk{color:var(--ink3);font-weight:600}
 .mxv{min-width:0;font-size:var(--fs-m);color:var(--ink)}
-/* 시나리오 점검판 */
+/* 시나리오 점검판 · 지도 */
+.mm{position:relative;background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:14px 10px 12px;margin-bottom:10px}
+.mml{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
+.mmt{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:var(--fs-s);color:var(--ink3);font-weight:600;padding:0 6px 12px}
+.mmt span+span{font-weight:400}
+.mmg{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"a . b" "d c e" ". f .";gap:20px 8px;align-items:center}
+.mm.nar .mmg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"c c" "a b" "d e" "f f"}
+.mm.nar .mmn[data-sc="5"]{justify-self:center;width:calc(50% - 4px)}
+.mmn,.mmc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:8px 6px;text-align:center;min-width:0;overflow-wrap:anywhere}
+.mmn{cursor:pointer}.mmn.mid{border-color:var(--on)}.mmn.hi{border:2px solid var(--on)}
+.mmc{background:var(--s2);border-color:var(--s2)}
+.mmc small{display:block;font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh-t)}
+.mmc b{display:block;font-size:var(--fs-m);font-weight:700;color:var(--ink);line-height:var(--lh-t);margin-top:2px}
+.mmh{font-size:var(--fs-s);font-weight:600;color:var(--ink);line-height:var(--lh-t)}
+.mmp{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh-t);margin-top:2px}.mmp.on{color:var(--ink);font-weight:600}
+.mmn .scd{display:block;font-size:var(--fs-s);letter-spacing:1px;white-space:normal;margin-top:4px;line-height:var(--lh-t)}
+.mmv{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh-t);margin-top:2px}.mmv b{color:var(--ink);font-weight:700}
+.mmv i.ar{font-style:normal;color:var(--on)}
+.mmk{position:relative;z-index:1;font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh);padding:12px 6px 0;text-align:center}
 .scs,.scr{padding:10px 0;border-top:1px solid var(--s2)}
 .scr{cursor:pointer}
 .scn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:var(--fs-m);color:var(--ink);line-height:var(--lh-t)}
@@ -686,7 +704,7 @@ b,strong{font-weight:600}
   </div>
   <div class="lv lvpanel" id="lvPanel" hidden></div>
   <div class="views" id="views">
-    <button data-v="desk">상황</button><button data-v="scr">종목</button>
+    <button data-v="desk">상황</button><button data-v="scr">종목</button><button data-v="scn">시나리오</button>
   </div>
 </div>
 
@@ -840,6 +858,8 @@ b,strong{font-weight:600}
 </div>
 
 <div id="vDesk" hidden></div>
+
+<div id="vScn" hidden></div>
 
 <script>
 const KEY='scr_v10', DIV=15, MIN_SH=5, SIG_MIN=5;
@@ -2302,9 +2322,9 @@ function mxMood(){
       :hot.length?{k:'과열',w:'과열권',cl:'w',v:`· 월봉 ${hot.join(' · ')} — 아직 꺾이지 않음`}:{k:'과열',w:'없음',cl:'',v:'· 월봉 기준 · 최근 12개월'});}
   if(SCN&&SCN.state&&SCD){const st=SCN.state, k=st.top[0];   /* 국면 — 시나리오 점검판의 지금 시장 상태 (누르면 시나리오 탭) */
     R.push({k:'국면',w:st.top.length?st.top.map(scName).join(' · '):'뚜렷하지 않음',cl:{dry:'r',slow:'w',infl:'w',growth:'g'}[k]||'',
-      v:`<small>(한 달 새 · ${st.top.length?st.score[k]+'/3':'두 가지 넘게 맞는 상태 없음'})</small>`,dt:'SCN'});}
+      v:`<small>(한 달 새 · ${st.top.length?st.score[k]+'/3':'두 가지 넘게 맞는 상태 없음'})</small>`,view:'scn'});}
   return R.length?`<div class="mx"><div class="mxt"><span>분위기</span></div>`+
-    R.map(r=>`<div class="mxm" data-dt="${r.dt||'VIX'}"><span class="mk">${r.k}</span><div class="mxv"><b class="${r.cl}">${r.w}</b>${r.n?` <small>(${r.n})</small>`:''} ${r.v}</div></div>`).join('')+`</div>`:'';
+    R.map(r=>`<div class="mxm" ${r.view?`data-view="${r.view}"`:`data-dt="${r.dt||'VIX'}"`}><span class="mk">${r.k}</span><div class="mxv"><b class="${r.cl}">${r.w}</b>${r.n?` <small>(${r.n})</small>`:''} ${r.v}</div></div>`).join('')+`</div>`:'';
 }
 /* 진입 신호 — 옐로우닷(지수 셋 · 종목 탭). 켜진 지수만 한 줄씩(과거 15일 · 30일), 꺼진 곳은 한 줄로. 장중이면 지수마다 지금 가격으로 */
 const pastCells=p=>`<span class="fg">15일 ${pctCell(p.hitF,p.nF)}</span> <span class="fg">30일 ${pctCell(p.hit,p.n)}</span>`;
@@ -2518,16 +2538,15 @@ function renderDesk(){
   el.querySelectorAll('.dsec').forEach(x=>DOPEN[x.dataset.s]=x.open);
   const u=new Date(DESK.updated);
   const ut=`${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')}`;
-  const T=[['SUM','요약'],...DESK.cards.map(c=>[c.base,c.base]),['VIX','분위기'],['SCN','시나리오']];   /* 시나리오 점검판(2026-11-30 사용자) */   /* VIX 탭 → 분위기(2026-11-25 사용자) — VIX · 부도 걱정 · 월봉 과열이 함께 있는 탭 */
+  const T=[['SUM','요약'],...DESK.cards.map(c=>[c.base,c.base]),['VIX','분위기']];   /* VIX 탭 → 분위기(2026-11-25 사용자) — VIX · 부도 걱정 · 월봉 과열이 함께 있는 탭. 시나리오는 맨 위 탭(2026-11-30) */
   if(!T.some(t=>t[0]===DTAB))DTAB='SUM';
   const c=DESK.cards.find(x=>x.base===DTAB);
-  const body=DTAB==='SUM'?deskSum():DTAB==='VIX'?deskVix(DESK.market,DESK.uvix,DESK.uvixDip)+secTable(['VIX','UVIX']):DTAB==='SCN'?deskScen():deskCard(c);
+  const body=DTAB==='SUM'?deskSum():DTAB==='VIX'?deskVix(DESK.market,DESK.uvix,DESK.uvixDip)+secTable(['VIX','UVIX']):deskCard(c);
   el.innerHTML=`<div class="tabs" style="padding:0 0 8px">${T.map(t=>`<button class="tab${t[0]===DTAB?' on':''}" data-dt="${t[0]}">${t[1]}</button>`).join('')}</div>`+
-    (DTAB==='SUM'?'':DTAB==='SCN'?(SCN?`<div class="dstamp"><b>${md(SCN.asof)}</b> 미국 종가 기준 · 물가 · 고용 · 성장은 발표된 마지막 달 · 분기</div>`:'')
-      :`<div class="dstamp"><b>${md(DESK.asof)}</b> 미국 종가 기준 · ${ut} 갱신</div>`)+
+    (DTAB==='SUM'?'':`<div class="dstamp"><b>${md(DESK.asof)}</b> 미국 종가 기준 · ${ut} 갱신</div>`)+
     (LASTD&&LASTD>DESK.asof?`<div class="dstale">상황판 계산이 종가보다 늦습니다. 종가는 ${md(LASTD)}, 상황판은 ${md(DESK.asof)} 기준입니다. 상황판 계산이 실패했을 수 있습니다.</div>`
       :(!LASTD||LASTD<DESK.asof)&&missedDays(DESK.asof)?`<div class="dstale">${staleMsg(missedDays(DESK.asof),'상황판이')}</div>`:'')+body+   /* 종가도 같은 날짜면 맨 위 '종가가 … 늦습니다'가 이미 말한다 */
-    (DTAB==='SUM'||DTAB==='SCN'?'':dsec('meta','계산 기준',ul([...metaLines(),'가격은 야후 일봉, 현재 분할·병합 보정 기준'])));
+    (DTAB==='SUM'?'':dsec('meta','계산 기준',ul([...metaLines(),'가격은 야후 일봉, 현재 분할·병합 보정 기준'])));
   minusFix(el);
 }
 /* ── 시나리오 점검판 (2026-11-30 사용자: 예상하는 시나리오를 여러 개 두고 지금이 어느 쪽에 가까운지 한눈에) ──
@@ -2555,11 +2574,36 @@ function scState(st,ago){
         `<div class="scv">${x.look}${on?` — <b>${x.acct}</b>`:''}</div></div>`;}).join('')+
     `<div class="scs"><div class="scv">${p('주식',mv['주식'])} · ${p('반도체',mv['반도체'])} · ${p('금',mv['금'])} · ${p('구리',mv['구리'])} · 10년 금리 <b class="${sc(mv['10년 금리'])}">${mv['10년 금리']>0?'+':''}${mv['10년 금리'].toFixed(2)}%p</b></div></div></div>`;
 }
-function scList(){
-  return `<div class="mx"><div class="mxt"><span>시나리오 · 맞는 신호</span><span>● 그쪽 · ○ 반대 · – 아직</span></div>`+
-    SCN.scen.map(c=>{const d=SCD.scen.find(x=>x.id===c.id)||{}, ar=c.n>c.ago?'↑':c.n<c.ago?'↓':'';
-      return `<div class="scr" data-sc="${c.id}"><div class="scn"><b>${SC_NO[c.id-1]} ${d.short||''}</b>${badge(d.pill,d.pc==='on'?'on':'')}</div>`+
-        `<div class="scv">${scDots(c.sig)} <b>${c.n}/${c.of}</b> <small>한 달 전 ${c.ago}/${c.of}${ar?` <i class="ar">${ar}</i>`:''}</small></div></div>`;}).join('')+`</div>`;
+/* 시나리오 지도 — 마인드맵 첫판 (2026-11-30 사용자: 상황이 바뀔 때마다 다양한 시나리오가 가능하니 마인드맵 같은 느낌으로).
+   가운데는 지금 시장 상태, 둘레에 ① · ② (위) · ④ · ③ (양옆) · ⑤ (아래). 가지(선)는 그 시나리오 쪽 신호 비율만큼 굵고 진하고,
+   하나도 없으면 점선. 칸을 누르면 그 시나리오의 접는 칸이 펼쳐진다. 선은 칸을 그린 뒤 자리를 재서 그린다(mmLines) */
+const MM_AREA={'1':'a','2':'b','4':'d','3':'e','5':'f'};
+function scMap(){
+  const st=SCN.state;
+  const node=c=>{const d=SCD.scen.find(x=>x.id===c.id)||{}, r=c.of?c.n/c.of:0, ar=c.n>c.ago?'↑':c.n<c.ago?'↓':'';
+    return `<div class="mmn ${r>=0.5?'hi':r>=0.3?'mid':'lo'}" data-sc="${c.id}" data-r="${r.toFixed(2)}" style="grid-area:${MM_AREA[c.id]||'auto'}">`+
+      `<div class="mmh">${SC_NO[c.id-1]} ${d.short||''}</div><div class="mmp${d.pc==='on'?' on':''}">${d.pill||''}</div>`+
+      `${scDots(c.sig)}<div class="mmv"><b>${c.n}/${c.of}</b> <small>한 달 전 ${c.ago}${ar?` <i class="ar">${ar}</i>`:''}</small></div></div>`;};
+  return `<div class="mm" id="mm"><svg class="mml" aria-hidden="true"></svg><div class="mmt"><span>시나리오 지도</span><span>선 굵기 = 그쪽 신호 비율</span></div>`+
+    `<div class="mmg"><div class="mmc" style="grid-area:c"><small>지금</small><b>${st&&st.top.length?st.top.map(scName).join(' · '):'뚜렷한 상태 없음'}</b></div>`+
+    SCN.scen.map(node).join('')+`</div><div class="mmk">● 그쪽 · ○ 반대 · – 아직 · 한 달 전은 그때 맞던 신호 수</div></div>`;
+}
+function mmLines(){
+  const m=document.getElementById('mm'); if(!m||!m.offsetParent)return;
+  const svg=m.querySelector('svg.mml'), c=m.querySelector('.mmc'), h=m.querySelector('.mmh'); if(!svg||!c)return;
+  /* 칸이 좁으면(글자를 키웠거나 화면이 좁을 때) '지금'을 맨 위에, 시나리오는 아래 두 줄로 */
+  const nar=(m.clientWidth-20)/3<7*parseFloat(getComputedStyle(h||m).fontSize);
+  if(m.classList.contains('nar')!==nar)m.classList.toggle('nar',nar);
+  const R0=m.getBoundingClientRect(), mid=e=>{const r=e.getBoundingClientRect();return [r.left-R0.left+r.width/2,r.top-R0.top+r.height/2];};
+  const [cx,cy]=mid(c);
+  svg.setAttribute('width',R0.width);svg.setAttribute('height',R0.height);svg.setAttribute('viewBox',`0 0 ${R0.width} ${R0.height}`);
+  const cb=c.getBoundingClientRect(), y0=cb.bottom-R0.top, f=v=>v.toFixed(1);
+  svg.innerHTML=[...m.querySelectorAll('.mmn')].map(n=>{const [x,y]=mid(n), r=+n.dataset.r||0, q=n.getBoundingClientRect();
+    /* 좁은 배치는 나무 모양: '지금' 아래 가운데 줄기에서 칸 옆으로 꺾어 들어간다 · 넓은 배치는 가운데서 곧게 */
+    const L=q.left-R0.left, Rt=q.right-R0.left, T=q.top-R0.top;
+    const d=nar?(L<=cx&&Rt>=cx?`M${f(cx)},${f(y0)} V${f(T)}`:`M${f(cx)},${f(y0)} V${f(y)} H${f(Rt<cx?Rt:L)}`)
+      :`M${f(cx)},${f(cy)} L${f(x)},${f(y)}`;
+    return `<path d="${d}" style="fill:none;stroke:var(--on);stroke-opacity:${(0.25+0.6*r).toFixed(2)};stroke-width:${(1.5+5*r).toFixed(1)}px;stroke-linecap:round;stroke-linejoin:round${r===0?';stroke-dasharray:4 5':''}"/>`;}).join('');
 }
 function scFold(c){
   const d=SCD.scen.find(x=>x.id===c.id)||{};
@@ -2570,10 +2614,10 @@ function scFold(c){
     blk(`사용자 생각 ${badge(d.pill,d.pc==='on'?'on':'')}`,ul(d.words||[]))+
     blk('우리 계좌는',ul([`힘을 쓸 자산: ${d.assets}`,`버티거나 버는 쪽: ${d.strong}`,`약한 쪽: ${d.weak}`])));
 }
-function deskScen(){
+function scnBody(){
   if(!SCN||!SCD)return `<div class="dstamp">${SCN===false||SCD===false?'시나리오 자료가 아직 없습니다. 다음 종가 수집(한국 아침 6시 16분쯤 · 서머타임 5시 16분쯤) 때 만들어집니다.':'시나리오 자료를 불러오는 중입니다.'}</div>`;
   const st=SCN.state;
-  return `<div class="dhead1">${scHead(st)}</div>`+(st?scState(st,SCN.stateAgo):'')+scList()+
+  return `<div class="dhead1">${scHead(st)}</div>`+scMap()+(st?scState(st,SCN.stateAgo):'')+
     SCN.scen.map(scFold).join('')+
     dsec('scw',`월가아재 전망 <small>(${md(SCD.wolga.date)})</small>`,ul(SCD.wolga.lines))+
     dsec('scc','시나리오를 보는 법',ul(SCD.common))+
@@ -2592,6 +2636,20 @@ function deskScen(){
       '자료: FRED(물가 · 기대 인플레 · 금리 · 실질금리 · 기간 프리미엄 · 금리차 · 고용 · 생산성 · GDP · 하이일드 스프레드)와 야후(S&P500 · 반도체 · 금 · 구리 · 유가 · 달러지수 · 원달러 · VIX · LQD · IEF). 날마다 종가 수집 때 함께 셉니다(scen.py)',
       `시나리오 이름 · 사용자 판단 · 사용자 생각 · 우리 계좌 · 월가아재 전망은 포트폴리오 채널이 ${md(SCD.updated)}에 넘긴 자료입니다. 포트폴리오의 시나리오 글은 분기 점검 때(2 · 5 · 8 · 11월)만 바뀝니다. 신호와 기준은 Claude가 제안한 것이라 함께 고쳐 갈 수 있습니다`]));
 }
+/* 맨 위 '시나리오' 탭 — 점검판 전체 */
+function renderScn(){
+  const el=document.getElementById('vScn'); if(!el)return;
+  el.querySelectorAll('.dsec').forEach(x=>DOPEN[x.dataset.s]=x.open);
+  el.innerHTML=(SCN?`<div class="dstamp"><b>${md(SCN.asof)}</b> 미국 종가 기준 · 물가 · 고용 · 성장은 발표된 마지막 달 · 분기</div>`:'')+scnBody();
+  minusFix(el);requestAnimationFrame(mmLines);
+}
+document.getElementById('vScn').onclick=e=>{
+  const sr=e.target.closest('[data-sc]');   /* 지도의 시나리오 칸 → 그 접는 칸을 펼치고 내려간다 */
+  if(sr){const f=document.querySelector(`#vScn .dsec[data-s="sc${sr.dataset.sc}"]`);
+    if(f){f.open=true;const hd=document.querySelector('.top');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-(hd?hd.getBoundingClientRect().height:0)-10,behavior:'smooth'});}}
+};
+if(window.ResizeObserver)new ResizeObserver(()=>mmLines()).observe(document.getElementById('vScn'));   /* 글자 크기 · 화면 폭이 바뀌면 가지를 다시 그린다 */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mmLines());
 /* 계산 기준 — 종목별 탭은 '계산 기준' 칸으로, 요약 탭은 '이 상황판의 기준' 맨 위에 한 번만 */
 function metaLines(){
   return [`${DESK.rule} · 그날의 상황을 보여 주는 참고용`,'하루 한 번, 미국 장 마감 16분 뒤(한국 아침 6시 16분 · 서머타임 5시 16분) 확정 종가로 계산 <small>(늦어지면 오후 2시쯤까지 다시 시도)</small>',
@@ -2601,19 +2659,17 @@ document.getElementById('vDesk').onclick=async e=>{
   if(e.target.closest('#lvGo,#lvX,#lvKeySave,#lvDel,#lvDelA')){await liveClick(e);return;}
   const vw=e.target.closest('[data-view]');
   if(vw){navGo(()=>{st.view=vw.dataset.view;save();syncView();render();window.scrollTo(0,0);});return;}
-  const sr=e.target.closest('[data-sc]');
-  if(sr){const f=document.querySelector(`#vDesk .dsec[data-s="sc${sr.dataset.sc}"]`);
-    if(f){f.open=true;const hd=document.querySelector('.top');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-(hd?hd.getBoundingClientRect().height:0)-10,behavior:'smooth'});}return;}
   const t=e.target.closest('[data-dt]');
   if(t){if(t.dataset.dt!==DTAB)navGo(()=>{DTAB=t.dataset.dt;renderDesk();window.scrollTo(0,0);});return;}
   const r=e.target.closest('.hit');if(!r)return;
   DSEL[r.closest('.dchart').dataset.p]=+r.dataset.i;const y=window.scrollY;renderDesk();window.scrollTo(0,y);};
 function syncView(){
-  const d=st.view==='desk';
-  document.getElementById('vScr').hidden=d;document.getElementById('vDesk').hidden=!d;
-  document.getElementById('helpbtn').hidden=d;
-  document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
-  if(d)renderDesk();
+  const v=['desk','scr','scn'].includes(st.view)?st.view:'desk';
+  document.getElementById('vScr').hidden=v!=='scr';document.getElementById('vDesk').hidden=v!=='desk';document.getElementById('vScn').hidden=v!=='scn';
+  document.getElementById('helpbtn').hidden=v!=='scr';   /* 용어 설명은 종목 탭 것 */
+  document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='desk')renderDesk();
+  if(v==='scn')renderScn();
 }
 minusFix(document.getElementById('help'));
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{
@@ -2650,7 +2706,7 @@ fTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 addEventListener('scroll',()=>{const h=window.scrollY<innerHeight*.8;if(fTop.hidden!==h)fTop.hidden=h;},{passive:true});
 history.replaceState({...navNow(),d:0},'');navBtns();
 Promise.all(['./scen.json','./scenarios.json'].map(u=>fetch(u+'?'+Date.now()).then(r=>r.ok?r.json():false).catch(()=>false)))
-  .then(([a,b])=>{SCN=a;SCD=b;if(st.view==='desk'&&DESK)renderDesk();});
+  .then(([a,b])=>{SCN=a;SCD=b;if(st.view==='desk'&&DESK)renderDesk();if(st.view==='scn')renderScn();});
 fetch('./desk.json?'+Date.now())
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(j=>{DESK=j;if(LVS&&!LVS.busy&&LIVE0)lvApply();if(st.view==='desk')renderDesk();else if(cw())render();})
