@@ -5,8 +5,10 @@
 시나리오 이름 · 사용자 판단 · 계좌 글은 scenarios.json, 신호 계산은 여기.
 
 - 신호마다 ●(그 시나리오 쪽) · ○(반대 쪽) · –(아직 · 애매)를 정하고, 시나리오마다 ● 수를 센다.
-- 한 달 전(30일 전 · 그때 이미 나와 있던 자료만 — 물가 · 고용 · 성장은 발표가 늦어서 관측일 + 늦음으로 가림)도 같은 셈으로 견준다.
+- 지난달 말(그때 이미 나와 있던 자료만 — 물가 · 고용 · 성장은 발표가 늦어서 관측일 + 늦음으로 가림)도 같은 셈으로 견준다.
 - 지금 시장 상태(성장 기대 · 물가 압력 · 경기 둔화 · 시장에 돈이 마름)는 한 달 새 주식 · 반도체 · 금 · 구리 · 10년 금리의 방향으로 고른다.
+- 지난 1년(2026-11-30 사용자: 시간 흐름으로 보기): 달마다 마지막 거래일의 지도를 같은 셈으로 다시 만든다(hist · 그때 이미 나와 있던 자료만).
+  그 달의 '한 달 전'은 그 앞 달 말이다. 신호마다 ●가 되는 기준(NEED)을 같이 넣어 화면의 갈림길('이게 바뀌면 더 가까워집니다')에 쓴다.
 - 판단을 돕는 화면이지 사고팔라는 신호가 아니다. 옐로우닷 · 옐로우업다운 계산과 상관없다.
 - prices.py · desk.py를 불러오지 않는다(market.fetch만). FRED는 브라우저 흉내 UA를 막아서 파이썬 기본 UA로 받는다.
   하나를 못 받아도 그 신호만 '자료 없음'으로 두고 나머지는 만든다."""
@@ -105,8 +107,44 @@ def tri(v, up, dn):
     return 1 if v >= up else -1 if v <= dn else 0
 
 
+# 신호마다 ●(그 시나리오 쪽)가 되는 기준 — 화면의 가지 '이게 바뀌면 더 가까워집니다'에 그대로 보인다.
+# 아래 signals()의 문턱을 바꾸면 여기도 같이 고친다(tests.py Scen이 이름마다 있는지 본다)
+NEED = {
+    '근원 물가가 3개월 전보다 오름': '근원 PCE 전년비가 3개월 전보다 0.1%p 이상 높아짐',
+    '기대 인플레(10년) 상승': '10년 기대 인플레가 3개월 새 0.1%p 이상 오름',
+    '10년 금리 상승': '10년 금리가 3개월 새 0.15%p 이상 오름',
+    '금 · 구리가 함께 오름': '3개월 새 금 · 구리가 둘 다 오름',
+    '반도체 강세(AI 투자가 이어짐)': '반도체(SOX)가 3개월 새 5% 이상 오름',
+    '노동생산성 전년비 2.5% 넘게 이어짐': '노동생산성 전년비가 두 분기 연속 2.5% 이상',
+    '근원 물가가 내려감': '근원 PCE 전년비가 3개월 전보다 0.1%p 이상 낮아짐',
+    '실업률 안정(삼 법칙 0.3 아래)': '삼 법칙이 0.3 아래',
+    'S&P500 · 반도체가 고점 근처(−5% 안)': 'S&P500 · 반도체 둘 다 고점 대비 −5% 안',
+    '신용 스프레드가 좁음': '하이일드 스프레드가 3년 중 낮은 쪽 1/4 안',
+    '30년 금리 5% 넘음': '30년 금리가 5% 이상',
+    '기간 프리미엄 상승(1년)': '기간 프리미엄이 1년 새 0.2%p 이상 오름',
+    '금리가 오르는데 달러가 약해짐': '3개월 새 10년 금리가 0.15%p 이상 오르는데 달러지수는 2% 이상 내림',
+    '금이 크게 오름(3개월 +10%)': '금이 3개월 새 10% 이상 오름',
+    '실업률 상승(삼 법칙 0.5 이상)': '삼 법칙이 0.5 이상',
+    '실업수당 청구 증가(4주 평균 3개월 +10%)': '실업수당 청구 4주 평균이 3개월 전보다 10% 이상 많음',
+    '하이일드 스프레드 확대(3개월 +0.5%p)': '하이일드 스프레드가 3개월 새 0.5%p 이상 벌어짐',
+    '구리 약세': '구리가 3개월 새 5% 이상 내림',
+    '금리 하락': '10년 금리가 3개월 새 0.15%p 이상 내림',
+    '달러 강세': '달러지수가 3개월 새 2% 이상 오름',
+    'S&P500 최고점 대비 −10% 넘게': 'S&P500이 최고점보다 10% 이상 낮음',
+    '한 달 새 주식 · 금 · 구리가 함께 빠짐': '한 달 새 S&P500 · 금 · 구리가 모두 2% 이상 내림',
+    'VIX 30 넘음': 'VIX가 30 이상',
+    '하이일드 스프레드 2주 +0.1%p 넘게': '하이일드 스프레드가 2주 새 0.1%p 넘게 벌어짐',
+    '부도 걱정 급증(상황판 빨간 점)': '회사채 ETF(LQD)가 국채 ETF(IEF)보다 2주 수익이 1.7%p 넘게 뒤처짐',
+    '달러 강세(한 달 +1%)': '달러지수가 한 달 새 1% 이상 오름'}
+# 다른 시나리오와 가르는 신호 — ①과 ③은 둘 다 금리가 오르지만 ①은 보통 달러도 강해지고, ③은 달러가 약해진다
+FORK = {'금리가 오르는데 달러가 약해짐': '①과 가르는 신호'}
+
+
 def S(name, st, val, date=None):
-    return {'name': name, 'st': st if st is not None else 0, 'na': st is None, 'val': val, 'date': date}
+    out = {'name': name, 'st': st if st is not None else 0, 'na': st is None, 'val': val, 'date': date, 'need': NEED.get(name)}
+    if name in FORK:
+        out['fork'] = FORK[name]
+    return out
 
 
 def signals(X, asof, lagged):
@@ -201,9 +239,9 @@ def signals(X, asof, lagged):
     return out
 
 
-def state(X, asof):
-    """지금 시장 상태 — 한 달 새 방향(값 ±1% · 10년 금리 ±0.1%p 안은 '그대로')"""
-    g = {k: upto(v, asof) for k, v in X.items()}
+def state(X, asof, lagged=False):
+    """지금 시장 상태 — 한 달 새 방향(값 ±1% · 10년 금리 ±0.1%p 안은 '그대로'). lagged: 지난 날처럼 발표 늦음을 넣어 가릴 때"""
+    g = {k: upto(v, asof, FRED[k][1] if lagged and k in FRED else 0) for k, v in X.items()}
     s1, x1, g1, c1 = (chg(g[k], MONTH) for k in ('^GSPC', '^SOX', 'GC=F', 'HG=F'))
     t1 = chg(g['DGS10'], MONTH, False)
     if None in (s1, x1, g1, c1, t1):
@@ -256,16 +294,44 @@ def numbers(X):
     return rows
 
 
+HIST = 12   # 지난 달 지도 수(달마다 마지막 거래일)
+
+
+def month_ends(X, asof, n=HIST + 1):
+    """asof 달 앞의 달마다 마지막 S&P500 거래일 — 마지막 n개(맨 앞 하나는 그다음 달의 '한 달 전'으로만 쓴다)"""
+    last = {}
+    for d, _ in X['^GSPC']:
+        if d[:7] < asof[:7]:
+            last[d[:7]] = d
+    return [last[k] for k in sorted(last)[-n:]]
+
+
+def count(sig):
+    return {k: sum(1 for s in v if s['st'] == 1) for k, v in sig.items()}
+
+
+def pack(sig):
+    """지난 달 지도 — 신호 이름 · 기준은 지금 것과 같은 차례라 [상태(자료 없음은 None), 값, 날짜]만"""
+    return {k: [[None if s['na'] else s['st'], s['val'], s['date']] for s in v] for k, v in sig.items()}
+
+
 def build(X):
-    asof = max(v[-1][0] for k, v in X.items() if k in ('^GSPC',) and v)
-    ago = (D(asof) - datetime.timedelta(days=MONTH)).isoformat()
-    now, then = signals(X, asof, False), signals(X, ago, True)
-    sc = []
-    for k in ('1', '2', '3', '4', '5'):
-        n = sum(1 for s in now[k] if s['st'] == 1)
-        m = sum(1 for s in then[k] if s['st'] == 1)
-        sc.append({'id': k, 'sig': now[k], 'n': n, 'of': len(now[k]), 'ago': m})
-    return {'asof': asof, 'ago': ago, 'state': state(X, asof), 'stateAgo': state(X, ago), 'scen': sc, 'nums': numbers(X)}
+    asof = X['^GSPC'][-1][0]
+    now = signals(X, asof, False)
+    # 지난 달 지도 — 달마다 마지막 거래일에 그때 이미 나와 있던 자료로(발표 늦음 FRED[k][1]만큼 늦춰) 다시 센다.
+    # 지도마다 '한 달 전'은 그 앞 달 말이고, 지금은 지난달 말과 견준다(화면의 지난 1년 흐름과 같은 점끼리)
+    snaps = [(d, signals(X, d, True), state(X, d, True)) for d in month_ends(X, asof)]
+    hist = []
+    for i in range(1, len(snaps)):
+        d, sg, st = snaps[i]
+        pd, psg, pst = snaps[i - 1]
+        hist.append({'d': d, 'agoD': pd, 'state': st, 'stAgo': pst['score'] if pst else None,
+                     'n': count(sg), 'ago': count(psg), 'sig': pack(sg)})
+    last = snaps[-1] if snaps else None
+    cn, ca = count(now), count(last[1]) if last else {}
+    sc = [{'id': k, 'sig': now[k], 'n': cn[k], 'of': len(now[k]), 'ago': ca.get(k)} for k in ('1', '2', '3', '4', '5')]
+    return {'asof': asof, 'ago': last[0] if last else None, 'state': state(X, asof), 'stateAgo': last[2] if last else None,
+            'scen': sc, 'hist': hist, 'nums': numbers(X)}
 
 
 def main():
@@ -281,7 +347,8 @@ def main():
     with open('scen.json', 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     st = out['state']
-    print('scen.json 저장 —', out['asof'], '| 지금 상태', st and st['top'], '|', ' · '.join(f"{s['id']} {s['n']}/{s['of']}(한 달 전 {s['ago']})" for s in out['scen']))
+    print('scen.json 저장 —', out['asof'], '| 지금 상태', st and st['top'], '|', ' · '.join(f"{s['id']} {s['n']}/{s['of']}(지난달 말 {s['ago']})" for s in out['scen']))
+    print('지난 달 지도', len(out['hist']), '개:', ' '.join(f"{h['d'][2:7]}:{'·'.join(h['state']['top']) if h['state'] else '?'}" for h in out['hist']))
 
 
 if __name__ == '__main__':

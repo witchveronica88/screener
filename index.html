@@ -545,14 +545,22 @@ details.fold[open]>summary::after{content:'－'}
 /* 시나리오 점검판 · 지도 */
 .mm{position:relative;background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:14px 10px 12px;margin-bottom:10px}
 .mml{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
-.mmt{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:var(--fs-s);color:var(--ink3);font-weight:600;padding:0 6px 12px}
+.mmt{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:var(--fs-s);color:var(--ink3);font-weight:600;padding:0 6px 10px}
 .mmt span+span{font-weight:400}
+/* 달 넘기기 — ◀ 앞 달 · 고른 달 · 다음 달 ▶ */
+.mms{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 6px 14px}
+.mms b{font-size:var(--fs-m);font-weight:600;color:var(--ink);line-height:var(--lh-t);text-align:center;min-width:7.5em}
+.mms b small{font-size:var(--fs-s);font-weight:400;color:var(--ink3);white-space:nowrap}
+.mms button{font:inherit;font-size:var(--fs-s);line-height:1;color:var(--ink);background:var(--s1);border:1px solid var(--ink2);border-radius:999px;
+  min-width:2.8em;height:2.4em;padding:0 10px;cursor:pointer;flex-shrink:0}
+.mms button:disabled{opacity:.35;cursor:default}
 .mmg{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"a . b" "d c e" ". f .";gap:20px 8px;align-items:center}
 .mm.nar .mmg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"c c" "a b" "d e" "f f"}
 .mm.nar .mmn[data-sc="5"]{justify-self:center;width:calc(50% - 4px)}
-.mmn,.mmc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:8px 6px;text-align:center;min-width:0;overflow-wrap:anywhere}
-.mmn{cursor:pointer}.mmn.mid{border-color:var(--on)}.mmn.hi{border:2px solid var(--on)}
+.mmn,.mmc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:8px 6px;text-align:center;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.mmn.mid{border-color:var(--on)}.mmn.hi{border:2px solid var(--on)}
 .mmc{background:var(--s2);border-color:var(--s2)}
+.mmn.sel,.mmc.sel{outline:2px solid var(--ink2);outline-offset:2px}   /* 아래에 가지를 펼친 칸 */
 .mmc small{display:block;font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh-t)}
 .mmc b{display:block;font-size:var(--fs-m);font-weight:700;color:var(--ink);line-height:var(--lh-t);margin-top:2px}
 .mmh{font-size:var(--fs-s);font-weight:600;color:var(--ink);line-height:var(--lh-t)}
@@ -561,15 +569,53 @@ details.fold[open]>summary::after{content:'－'}
 .mmv{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh-t);margin-top:2px}.mmv b{color:var(--ink);font-weight:700}
 .mmv i.ar{font-style:normal;color:var(--on)}
 .mmk{position:relative;z-index:1;font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh);padding:12px 6px 0;text-align:center}
-.scs,.scr{padding:10px 0;border-top:1px solid var(--s2)}
-.scr{cursor:pointer}
-.scn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:var(--fs-m);color:var(--ink);line-height:var(--lh-t)}
-.scn b{font-weight:600}.scs.on .scn>b:first-child{color:var(--on);font-weight:700}
-.scn small,.scv small{font-size:var(--fs-s);color:var(--ink3)}
-.scv{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh);margin-top:3px}
-.scv b{color:var(--ink);font-weight:600}.scv b.g{color:var(--up)}.scv b.r{color:var(--dn)}
 .scd{letter-spacing:2px;white-space:nowrap;font-size:var(--fs-m)}
-.scd i,.sgr>i,.scv i.ar{font-style:normal}.scd .on,.sgr>i.on,.scv i.ar{color:var(--on)}.scd .off,.scd .na,.sgr>i.off,.sgr>i.na{color:var(--ink3)}
+.scd i,.sgr>i{font-style:normal}.scd .on,.sgr>i.on{color:var(--on)}.scd .off,.scd .na,.sgr>i.off,.sgr>i.na{color:var(--ink3)}
+/* 펼친 가지 — 지도에서 고른 칸(가운데 '지금' 또는 ①~⑤)의 신호 · 갈림길 · 생각 · 계좌 · 메모를 나무 모양으로 (2026-11-30 사용자: 마인드맵 같은 느낌) */
+.br{position:relative;z-index:1;margin:14px 6px 0;padding-top:12px;border-top:1px solid var(--s2)}
+.brh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.brh>b{font-size:var(--fs-l);font-weight:700;color:var(--ink);line-height:var(--lh-t)}
+.brh>span{margin-left:auto;font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh-t)}
+.brh>span b{color:var(--ink);font-weight:600}
+.brh i.ar{font-style:normal;color:var(--on)}
+.brg{padding-top:12px}
+.brt{font-size:var(--fs-s);font-weight:600;color:var(--ink3);line-height:var(--lh-t);padding-bottom:2px}
+.brf{position:relative;margin-left:5px;padding:5px 0 5px 18px;font-size:var(--fs-m);color:var(--ink);line-height:var(--lh)}
+.brf::before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--s3)}
+.brf:last-child::before{bottom:auto;height:calc(5px + .8em)}
+.brf::after{content:'';position:absolute;left:0;top:calc(5px + .8em);width:12px;border-top:2px solid var(--s3)}
+.brf.out::before{border-left-style:dashed}.brf.out::after{border-top-style:dashed}   /* 틀 밖의 상황 — 지도 밖의 길 */
+.brf small{display:block;font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh)}
+.brf small b{font-weight:600}.brf small i{font-style:normal}.brf small i.on{color:var(--on)}
+.brs{display:flex;gap:6px}.brs>i{font-style:normal;flex-shrink:0;width:1em;text-align:center;color:var(--ink3)}.brs>i.on{color:var(--on)}
+.brs>div{min-width:0}
+.brk{display:block;font-size:var(--fs-s);font-weight:600;color:var(--ink3);line-height:var(--lh-t);padding-top:2px}
+.brn{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.brn b{font-weight:600}.brf.on .brn>b:first-of-type{color:var(--on)}
+.brn small{display:inline}
+.brp{display:flex;flex-wrap:wrap;gap:0 12px;font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh)}
+.brp i{font-style:normal;margin-right:3px}.brp .on{color:var(--ink)}.brp .on i{color:var(--on)}
+.brv{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh)}.brv b{color:var(--ink);font-weight:600}
+.brm{display:flex;flex-wrap:wrap;gap:4px 16px}.brm span{display:flex;flex-direction:column;line-height:var(--lh-t)}
+.brm small{font-size:var(--fs-s);color:var(--ink3)}.brm b{font-size:var(--fs-m);font-weight:600;color:var(--ink)}
+.brm b.g{color:var(--up)}.brm b.r{color:var(--dn)}
+.brx{display:inline-block;font-size:var(--fs-s);font-weight:600;color:var(--on);margin-left:6px}   /* 가르는 신호 */
+/* 지난 1년 흐름 — 달마다 가장 가까운 상태와 시나리오 ①~⑤의 신호 비율 막대. 줄을 누르면 그 달 지도 */
+.tlh,.tlr{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:0 8px;align-items:center;font-size:var(--fs-s);line-height:var(--lh-t)}
+.tlh{color:var(--ink3);font-weight:600;padding-bottom:8px}
+.tly{font-size:var(--fs-s);font-weight:600;color:var(--ink3);line-height:var(--lh-t);padding:10px 0 6px;border-top:1px solid var(--s2)}
+.tlr{padding:7px 6px;margin:0 -6px;border-top:1px solid var(--s2);border-radius:8px;cursor:pointer;color:var(--ink)}
+.tly+.tlr,.tlr.sel,.tlr.sel+.tlr{border-top-color:transparent}
+.tlr.sel{background:var(--s2)}
+.tld{color:var(--ink3);font-weight:600}
+.tls{font-weight:600;min-width:0}.tls>span{display:inline-block;margin-right:10px}
+.tlb{display:flex;gap:3px;align-items:flex-end;height:2em}
+.tlb i{display:block;width:18px;background:var(--on);border-radius:2px 2px 0 0}
+.tlb i.m{opacity:.62}.tlb i.l{opacity:.36}
+.tlb i.z{height:2px;background:var(--bd2);border-radius:0}
+.tlh .tlb{height:auto}.tlh .tlb i{background:none;font-style:normal;text-align:center;color:var(--ink3)}
+i.stc{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--bd2);margin-right:5px;vertical-align:.04em;font-style:normal}   /* 시장 상태 색 점 (.sd는 다른 칸 이름이라 겹치지 않게) */
+i.stc.growth{background:var(--up)}i.stc.infl{background:var(--st-hot)}i.stc.slow{background:var(--ink2)}i.stc.dry{background:var(--dn)}
 .sgr{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--s2);font-size:var(--fs-m);color:var(--ink);line-height:var(--lh)}
 .blk .sgr:first-of-type,.dsec>.sgr:first-of-type{border-top:0}
 .sgr>i{flex-shrink:0;width:1em;text-align:center}
@@ -2549,44 +2595,96 @@ function renderDesk(){
     (DTAB==='SUM'?'':dsec('meta','계산 기준',ul([...metaLines(),'가격은 야후 일봉, 현재 분할·병합 보정 기준'])));
   minusFix(el);
 }
-/* ── 시나리오 점검판 (2026-11-30 사용자: 예상하는 시나리오를 여러 개 두고 지금이 어느 쪽에 가까운지 한눈에) ──
-   맨 위 결론(지금 가까운 시장 상태 · 원인은 단정하지 않음) → 지금 시장 상태 넷 → 시나리오 ①~⑤(맞는 신호 점 · 한 달 전) →
-   접는 칸: 시나리오마다 신호 · 사용자 생각 · 우리 계좌, 월가아재 전망, 시나리오를 보는 법, 틀 밖의 상황, 포트폴리오 규칙, 지금 숫자, 점검판 기준.
+/* ── 시나리오 점검판 (2026-11-30 사용자: 예상하는 시나리오를 여러 개 두고 지금이 어느 쪽에 가까운지 한눈에 · 마인드맵 같은 느낌으로) ──
+   결론(지금 가까운 시장 상태 · 언제부터 · 원인은 단정하지 않음) → 시나리오 지도(◀ ▶ 달 넘기기 · 칸을 누르면 아래에 가지가 펼쳐짐) →
+   지난 1년 흐름(달마다 가장 가까운 상태 · ①~⑤ 막대, 줄을 누르면 그 달 지도) →
+   접는 칸: 월가아재 전망, 시나리오를 보는 법, 포트폴리오 규칙과 닿는 것, 지금 숫자, 점검판 기준.
    판단을 돕는 화면이지 사고팔라는 신호가 아니다 */
 const SC_MARK={'1':['on','●'],'-1':['off','○'],'0':['na','–']};
 const SC_NO='①②③④⑤';
+let SCI=null, SCB='now';   /* 지도에 보이는 달(지난 달 지도의 날짜 · null = 지금) · 펼친 가지(now = 가운데 '시장 상태', 1~5 = 시나리오) */
 const scDots=sig=>`<span class="scd">${sig.map(x=>{const m=SC_MARK[String(x.st)];return `<i class="${m[0]}">${m[1]}</i>`;}).join('')}</span>`;
 const scName=k=>((SCD&&SCD.states.find(x=>x.key===k))||{}).name||k;
-function scHead(st){   /* 결론 — 가장 가까운 시장 상태. 원인은 확인하기 전에 단정하지 않는다(사용자 규칙) */
+const scJosa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b;};   /* 받침 있으면 a(은) · 없으면 b(는) */
+const scMon=d=>`${+d.slice(5,7)}월 말`;
+const scLab=x=>x.now?'지금':(x.d.slice(0,4)!==SCN.asof.slice(0,4)?`${x.d.slice(0,4)}년 `:'')+scMon(x.d);
+/* 지난 달 지도(scen.json hist — 달마다 마지막 거래일, 그때 이미 나와 있던 자료로 다시 셈) + 지금. 신호 이름 · 기준은 지금 것과 같은 차례 */
+function scSnaps(){
+  const base=SCN.scen, out=(SCN.hist||[]).map(h=>({d:h.d,now:false,state:h.state,stAgo:h.stAgo,agoD:h.agoD,
+    scen:base.map(c=>{const a=(h.sig&&h.sig[c.id])||[];
+      return {id:c.id,n:h.n[c.id],of:a.length,ago:h.ago?h.ago[c.id]:null,
+        sig:a.map((x,i)=>{const q=c.sig[i]||{};return {name:q.name,need:q.need,fork:q.fork,st:x[0]==null?0:x[0],na:x[0]==null,val:x[1],date:x[2]};})};})}));
+  out.push({d:SCN.asof,now:true,state:SCN.state,stAgo:SCN.stateAgo?SCN.stateAgo.score:null,agoD:SCN.ago,scen:base});
+  return out;
+}
+const scCur=S=>{const i=SCI?S.findIndex(x=>!x.now&&x.d===SCI):-1;return i<0?S.length-1:i;};
+function scHead(S){   /* 결론 — 지금 가장 가까운 시장 상태 · 언제부터. 원인은 확인하기 전에 단정하지 않는다(사용자 규칙) */
+  const st=S[S.length-1].state, prev=S.length>1?S[S.length-2]:null;
   if(!st)return '시장 상태를 셀 자료가 모자랍니다.';
-  if(!st.top.length)return '지금은 네 가지 시장 상태 가운데 뚜렷하게 가까운 것이 없습니다. 원인은 아직 모릅니다.';
+  const names=t=>`'${t.map(scName).join("' · '")}'`;
+  const was=p=>p&&p.state?(p.state.top.length?` ${scLab(p)}에는 ${names(p.state.top)}에 가까웠습니다.`:` ${scLab(p)}에는 뚜렷한 상태가 없었습니다.`):'';
+  if(!st.top.length)return `지금은 네 가지 시장 상태 가운데 뚜렷하게 가까운 것이 없습니다.${was(prev)} 원인은 아직 모릅니다.`;
   const k=st.top[0];
   const why=st.score[k]===3?{dry:'한 달 새 주식 · 금 · 구리가 함께 빠졌습니다',growth:'한 달 새 반도체 · 구리가 오르고 금리는 그대로입니다',
     infl:'한 달 새 금 · 구리와 장기금리가 함께 올랐습니다',slow:'한 달 새 금은 오르고 구리와 금리는 내렸습니다'}[k]
     :`한 달 새 ${st.parts[k].filter(x=>x[1]).map(x=>x[0]).join(' · ')}이 맞습니다(세 가지 가운데 두 가지)`;
-  return `지금은 '${st.top.map(scName).join("' · '")}'에 가장 가깝습니다. ${why}. 원인은 아직 모릅니다.`;
+  let run=0;for(let i=S.length-2;i>=0;i--){const p=S[i].state;if(p&&p.top.includes(k))run++;else break;}
+  const since=run?` '${scName(k)}'${scJosa(scName(k),'은','는')} ${scLab(S[S.length-1-run])}부터 이어집니다.`:was(prev);
+  return `지금은 ${names(st.top)}에 가장 가깝습니다. ${why}.${since} 원인은 아직 모릅니다.`;
 }
-function scState(st,ago){
-  const mv=st.moves, p=(k,v)=>`${k} <b class="${sc(v)}">${sg(v)}</b>`;
-  return `<div class="mx"><div class="mxt"><span>지금 시장 상태 · 한 달 새</span><span>● 맞음 · ○ 아님</span></div>`+
-    SCD.states.map(x=>{const on=st.top.includes(x.key), a=ago&&ago.score?ago.score[x.key]:null;
-      return `<div class="scs${on?' on':''}"><div class="scn"><b>${x.name}</b><span class="scd">${(st.parts[x.key]||[]).map(q=>`<i class="${q[1]?'on':'na'}">${q[1]?'●':'○'}</i>`).join('')}</span><b>${st.score[x.key]}/3</b>${a!=null?`<small>한 달 전 ${a}/3</small>`:''}</div>`+
-        `<div class="scv">${x.look}${on?` — <b>${x.acct}</b>`:''}</div></div>`;}).join('')+
-    `<div class="scs"><div class="scv">${p('주식',mv['주식'])} · ${p('반도체',mv['반도체'])} · ${p('금',mv['금'])} · ${p('구리',mv['구리'])} · 10년 금리 <b class="${sc(mv['10년 금리'])}">${mv['10년 금리']>0?'+':''}${mv['10년 금리'].toFixed(2)}%p</b></div></div></div>`;
-}
-/* 시나리오 지도 — 마인드맵 첫판 (2026-11-30 사용자: 상황이 바뀔 때마다 다양한 시나리오가 가능하니 마인드맵 같은 느낌으로).
-   가운데는 지금 시장 상태, 둘레에 ① · ② (위) · ④ · ③ (양옆) · ⑤ (아래). 가지(선)는 그 시나리오 쪽 신호 비율만큼 굵고 진하고,
-   하나도 없으면 점선. 칸을 누르면 그 시나리오의 접는 칸이 펼쳐진다. 선은 칸을 그린 뒤 자리를 재서 그린다(mmLines) */
+/* 시나리오 지도 — 가운데는 그 달의 시장 상태, 둘레에 ① · ② (위) · ④ · ③ (양옆) · ⑤ (아래). 가지(선)는 그 시나리오 쪽 신호 비율만큼
+   굵고 진하고, 하나도 없으면 점선. ◀ ▶로 지난 달 지도를 넘겨 보고, 칸을 누르면 지도 아래에 그 칸의 가지가 펼쳐진다(scBranch).
+   선은 칸을 그린 뒤 자리를 재서 그린다(mmLines) */
 const MM_AREA={'1':'a','2':'b','4':'d','3':'e','5':'f'};
-function scMap(){
-  const st=SCN.state;
-  const node=c=>{const d=SCD.scen.find(x=>x.id===c.id)||{}, r=c.of?c.n/c.of:0, ar=c.n>c.ago?'↑':c.n<c.ago?'↓':'';
-    return `<div class="mmn ${r>=0.5?'hi':r>=0.3?'mid':'lo'}" data-sc="${c.id}" data-r="${r.toFixed(2)}" style="grid-area:${MM_AREA[c.id]||'auto'}">`+
+const scNotes=k=>((SCD&&SCD.notes)||[]).filter(n=>String(n.sc)===k);
+function scMap(S){
+  const i=scCur(S), x=S[i], st=x.state, prevL=x.agoD?scMon(x.agoD):'';
+  const node=c=>{const d=SCD.scen.find(q=>q.id===c.id)||{}, r=c.of?c.n/c.of:0, ar=c.ago==null?'':c.n>c.ago?'↑':c.n<c.ago?'↓':'', m=scNotes(c.id).length;
+    return `<div class="mmn ${r>=0.5?'hi':r>=0.3?'mid':'lo'}${SCB===c.id?' sel':''}" data-sc="${c.id}" data-r="${r.toFixed(2)}" style="grid-area:${MM_AREA[c.id]||'auto'}">`+
       `<div class="mmh">${SC_NO[c.id-1]} ${d.short||''}</div><div class="mmp${d.pc==='on'?' on':''}">${d.pill||''}</div>`+
-      `${scDots(c.sig)}<div class="mmv"><b>${c.n}/${c.of}</b> <small>한 달 전 ${c.ago}${ar?` <i class="ar">${ar}</i>`:''}</small></div></div>`;};
-  return `<div class="mm" id="mm"><svg class="mml" aria-hidden="true"></svg><div class="mmt"><span>시나리오 지도</span><span>선 굵기 = 그쪽 신호 비율</span></div>`+
-    `<div class="mmg"><div class="mmc" style="grid-area:c"><small>지금</small><b>${st&&st.top.length?st.top.map(scName).join(' · '):'뚜렷한 상태 없음'}</b></div>`+
-    SCN.scen.map(node).join('')+`</div><div class="mmk">● 그쪽 · ○ 반대 · – 아직 · 한 달 전은 그때 맞던 신호 수</div></div>`;
+      `${scDots(c.sig)}<div class="mmv"><b>${c.n}/${c.of}</b>${c.ago!=null?` <small>${prevL} ${c.ago}${ar?` <i class="ar">${ar}</i>`:''}</small>`:''}</div>`+
+      `${m?`<div class="mmv">메모 ${m}</div>`:''}</div>`;};
+  const stp=S.length>1?`<div class="mms"><button type="button" data-step="-1" aria-label="앞 달 지도"${i===0?' disabled':''}>◀</button>`+
+    `<b>${scLab(x)} <small>${md(x.d)}</small></b><button type="button" data-step="1" aria-label="다음 달 지도"${i===S.length-1?' disabled':''}>▶</button></div>`:'';
+  return `<div class="mm" id="mm"><svg class="mml" aria-hidden="true"></svg><div class="mmt"><span>시나리오 지도</span><span>선 굵기 = 그쪽 신호 비율</span></div>${stp}`+
+    `<div class="mmg"><div class="mmc${SCB==='now'?' sel':''}" data-sc="now" style="grid-area:c"><small>${x.now?'지금':scLab(x)}</small>`+
+    `<b>${st?(st.top.length?st.top.map(scName).join(' · '):'뚜렷한 상태 없음'):'자료 모자람'}</b></div>`+
+    x.scen.map(node).join('')+`</div><div class="mmk">● 그쪽 · ○ 반대 · – 아직${prevL?` · 작은 숫자는 ${prevL}에 맞던 신호 수`:''}</div>${scBranch(x)}</div>`;
+}
+/* 펼친 가지 — 가운데(그 달 시장 상태: 네 상태마다 맞는 모습 · 한 달 새 움직임 · 틀 밖의 상황) 또는 시나리오(맞는 신호 ·
+   갈림길 '이게 바뀌면 더 가까워집니다'(– 가까운 것 먼저, ○, 자료 없음) · 사용자 생각 · 우리 계좌는) + 내 메모(scenarios.json notes) */
+function scBranch(x){
+  const leaf=(c,b)=>`<div class="brf${c?' '+c:''}">${b}</div>`;
+  const grp=(t,l)=>l.length?`<div class="brg"><div class="brt">${t}</div>${l.join('')}</div>`:'';
+  const memo=k=>grp('내 메모',scNotes(k).map(n=>leaf('',`${n.text}${n.date?`<small>${md(n.date)}</small>`:''}`)));
+  const prevL=x.agoD?scMon(x.agoD):'';
+  if(SCB==='now'){
+    const st=x.state, head=`<div class="brh"><b>${x.now?'지금':scLab(x)} 시장 상태</b><span>한 달 새 · 세 가지 모습 가운데 맞는 수</span></div>`;
+    if(!st)return `<div class="br" id="br">${head}<div class="brg"><div class="brv">시장 상태를 셀 자료가 모자랍니다.</div></div></div>`;
+    const ord=SCD.states.slice().sort((a,b)=>st.score[b.key]-st.score[a.key]);
+    const sl=ord.map(q=>{const on=st.top.includes(q.key), a=x.stAgo?x.stAgo[q.key]:null;
+      return leaf(on?'on':'',`<div class="brn"><span><i class="stc ${q.key}"></i><b>${q.name}</b></span><b>${st.score[q.key]}/3</b>${a!=null?`<small>${prevL} ${a}/3</small>`:''}</div>`+
+        `<div class="brp">${(st.parts[q.key]||[]).map(p=>`<span${p[1]?' class="on"':''}><i>${p[1]?'●':'○'}</i>${p[0]}</span>`).join('')}</div>`+
+        (on?`<div class="brv">우리 계좌에는 <b>${q.acct}</b></div>`:''));});
+    const mv=st.moves, t=(k,v,u)=>`<span><small>${k}</small><b class="${sc(v)}">${u?`${v>0?'+':''}${v.toFixed(2)}%p`:sg(v)}</b></span>`;
+    return `<div class="br" id="br">${head}`+grp('네 가지 상태',sl)+
+      grp('한 달 새 움직임',[leaf('',`<div class="brm">${t('주식',mv['주식'])}${t('반도체',mv['반도체'])}${t('금',mv['금'])}${t('구리',mv['구리'])}${t('10년 금리',mv['10년 금리'],1)}</div>`)])+
+      grp('틀 밖의 상황',SCD.outside.map(o=>leaf('out',`<b>${o.name}</b><small>약한 곳: ${o.weak}</small><small>대응: ${o.act}</small>`)))+
+      memo('now')+`</div>`;
+  }
+  const c=x.scen.find(q=>q.id===SCB)||x.scen[0], d=SCD.scen.find(q=>q.id===c.id)||{};
+  const hit=c.sig.filter(q=>q.st===1), rest=c.sig.filter(q=>q.st!==1).sort((a,b)=>(a.na-b.na)||(b.st-a.st));
+  const sig=(q,need)=>{const m=SC_MARK[String(q.st)];
+    return leaf('',`<div class="brs"><i class="${m[0]}">${m[1]}</i><div>${q.name}${q.fork?`<span class="brx">${q.fork}</span>`:''}`+
+      `<small>${q.na?'자료 없음':q.val}${q.date?` · ${md(q.date)}`:''}</small>${need&&q.need?`<small><b><i class="on">●</i>가 되려면</b> ${q.need}</small>`:''}</div></div>`);};
+  const ar=c.ago==null?'':c.n>c.ago?' <i class="ar">↑</i>':c.n<c.ago?' <i class="ar">↓</i>':'';
+  return `<div class="br" id="br"><div class="brh"><b>${SC_NO[c.id-1]} ${d.name||''}</b>${badge(d.pill,d.pc==='on'?'on':'')}`+
+    `<span><b>${c.n}/${c.of}</b>${c.ago!=null?` · ${prevL} ${c.ago}${ar}`:''}</span></div>`+
+    grp('맞는 신호',hit.length?hit.map(q=>sig(q,false)):[leaf('','없음')])+
+    grp('이게 바뀌면 더 가까워집니다',rest.map(q=>sig(q,true)))+
+    grp('사용자 생각',(d.words||[]).map(w=>leaf('',w)))+
+    grp('우리 계좌는',[leaf('',`<span class="brk">힘을 쓸 자산</span>${d.assets}`),leaf('',`<span class="brk">버티거나 버는 쪽</span>${d.strong}`),leaf('',`<span class="brk">약한 쪽</span>${d.weak}`)])+
+    memo(c.id)+`</div>`;
 }
 function mmLines(){
   const m=document.getElementById('mm'); if(!m||!m.offsetParent)return;
@@ -2605,36 +2703,42 @@ function mmLines(){
       :`M${f(cx)},${f(cy)} L${f(x)},${f(y)}`;
     return `<path d="${d}" style="fill:none;stroke:var(--on);stroke-opacity:${(0.25+0.6*r).toFixed(2)};stroke-width:${(1.5+5*r).toFixed(1)}px;stroke-linecap:round;stroke-linejoin:round${r===0?';stroke-dasharray:4 5':''}"/>`;}).join('');
 }
-function scFold(c){
-  const d=SCD.scen.find(x=>x.id===c.id)||{};
-  const rows=c.sig.map(x=>{const m=SC_MARK[String(x.st)];
-    return `<div class="sgr"><i class="${m[0]}">${m[1]}</i><div>${x.name}<small>${x.na?'자료 없음':x.val}${x.date?` · ${md(x.date)}`:''}</small></div></div>`;}).join('');
-  return dsec('sc'+c.id,`${SC_NO[c.id-1]} ${d.name||''}`,
-    blk(`신호 ${c.n}/${c.of} <small>(한 달 전 ${c.ago}/${c.of})</small>`,rows)+
-    blk(`사용자 생각 ${badge(d.pill,d.pc==='on'?'on':'')}`,ul(d.words||[]))+
-    blk('우리 계좌는',ul([`힘을 쓸 자산: ${d.assets}`,`버티거나 버는 쪽: ${d.strong}`,`약한 쪽: ${d.weak}`])));
+/* 지난 1년 흐름 — 위가 지금. 달마다 그때 가장 가까운 시장 상태와 ①~⑤의 맞는 신호 비율(막대). 줄을 누르면 그 달 지도로 */
+function scTime(S){
+  if(S.length<2)return '';
+  const cur=scCur(S); let y='', rows='';
+  for(let i=S.length-1;i>=0;i--){const x=S[i], yy=x.d.slice(0,4), st=x.state;
+    if(yy!==y){y=yy;rows+=`<div class="tly">${yy}년</div>`;}
+    rows+=`<div class="tlr${i===cur?' sel':''}" data-mi="${i}"><span class="tld">${x.now?'지금':scMon(x.d)}</span>`+
+      `<span class="tls">${st?(st.top.length?st.top.map(k=>`<span><i class="stc ${k}"></i>${scName(k)}</span>`).join(''):'<span><i class="stc"></i>뚜렷하지 않음</span>'):'자료 모자람'}</span>`+
+      `<span class="tlb">${x.scen.map(c=>{const r=c.of?c.n/c.of:0;return r?`<i class="${r>=0.5?'':r>=0.3?'m':'l'}" style="height:${Math.round(r*100)}%"></i>`:'<i class="z"></i>';}).join('')}</span></div>`;}
+  return `<div class="mx"><div class="mxt"><span>지난 1년 흐름</span><span>막대 = 그쪽 신호 비율</span></div>`+
+    `<div class="tlh"><span>달</span><span>가장 가까운 상태</span><span class="tlb">${S[S.length-1].scen.map(c=>`<i>${SC_NO[c.id-1]}</i>`).join('')}</span></div>${rows}</div>`;
 }
 function scnBody(){
   if(!SCN||!SCD)return `<div class="dstamp">${SCN===false||SCD===false?'시나리오 자료가 아직 없습니다. 다음 종가 수집(한국 아침 6시 16분쯤 · 서머타임 5시 16분쯤) 때 만들어집니다.':'시나리오 자료를 불러오는 중입니다.'}</div>`;
-  const st=SCN.state;
-  return `<div class="dhead1">${scHead(st)}</div>`+scMap()+(st?scState(st,SCN.stateAgo):'')+
-    SCN.scen.map(scFold).join('')+
+  const S=scSnaps();
+  return `<div class="dhead1">${scHead(S)}</div>`+scMap(S)+scTime(S)+
     dsec('scw',`월가아재 전망 <small>(${md(SCD.wolga.date)})</small>`,ul(SCD.wolga.lines))+
     dsec('scc','시나리오를 보는 법',ul(SCD.common))+
-    dsec('sco','틀 밖의 상황',SCD.outside.map(o=>blk(o.name,ul([`약한 곳: ${o.weak}`,`대응: ${o.act}`]))).join(''))+
     dsec('scp','포트폴리오 규칙과 닿는 것',ul([...SCD.rules,`계좌: ${SCD.accounts}`]))+
     dsec('scn','지금 숫자',SCN.nums.map(r=>`<div class="sgr"><div><b>${r.name}</b> <small style="display:inline">${r.date}</small><small>지금 <b>${r.now}</b> · 3개월 전 ${r.p3} · 1년 전 ${r.p12}</small></div></div>`).join(''))+
     dsec('scb','점검판 기준',ul([
       '판단을 돕는 화면이고 사고팔라는 신호가 아닙니다. 옐로우닷 · 옐로우업다운 계산과는 상관없습니다',
       '<b>●</b> 그 시나리오 쪽 · <b>○</b> 반대 쪽 · <b>–</b> 아직 애매하거나 자료가 없음. 시나리오마다 ●의 수를 셉니다(신호 수가 시나리오마다 달라 수만 견주지 않습니다)',
+      '지도의 칸을 누르면 아래에 그 칸의 가지가 펼쳐집니다 — 가운데는 그 달의 시장 상태, ①~⑤는 신호 · 사용자 생각 · 우리 계좌입니다',
+      '갈림길(\'이게 바뀌면 더 가까워집니다\'): 아직 ●가 아닌 신호를 –(기준에 가까운 쪽) → ○(반대 쪽) → 자료 없음 차례로 두고, ●가 되려면 무엇이 바뀌어야 하는지 적었습니다',
       '3개월은 91일 전, 한 달은 30일 전 값과 견줍니다. 고점은 받은 자료 전체에서 가장 높은 종가입니다',
-      '한 달 전 숫자는 그때 이미 나와 있던 자료로 다시 셉니다 — 물가는 관측 달 뒤 약 2달, 고용은 5주, 생산성 · GDP는 4달 뒤에 나와서 그만큼 늦춰 셉니다',
+      '지난 1년 흐름의 막대 높이는 그 시나리오의 맞는 신호 비율이고, 진하기는 지도 칸 테두리와 같습니다 — 절반 넘음 진하게 · 30% 넘음 중간 · 그 아래 옅게',
+      '지난 달 지도(◀ ▶ · 지난 1년 흐름)는 달마다 마지막 거래일에, 그때 이미 나와 있던 자료로 다시 셉니다 — 물가는 관측 달 뒤 약 2달, 고용은 5주, 생산성 · GDP는 4달 뒤에 나와서 그만큼 늦춰 셉니다. 칸의 작은 숫자는 앞 달 말에 맞던 신호 수이고, 지금은 지난달 말과 견줍니다',
+      '하이일드 스프레드는 FRED가 최근 3년치만 줘서, 지난 달 지도의 \'3년 중 낮은 쪽 1/4\'은 그때까지 받은 기간(2023년 11월부터)으로 셉니다',
       '지금 시장 상태: 한 달 새 값이 ±1%(10년 금리는 ±0.1%p) 안이면 그대로로 보고, 세 가지 모습 가운데 두 가지 넘게 맞는 상태를 고릅니다. 같은 수면 모두 적습니다',
-      '③의 \'금리가 오르는데 달러가 약해짐\'은 다른 시나리오와 가르는 신호입니다 — 보통은 금리가 오르면 달러도 강해집니다',
+      '③의 \'금리가 오르는데 달러가 약해짐\'은 ①과 가르는 신호입니다 — 둘 다 금리가 오르지만, 보통은 금리가 오르면 달러도 강해집니다',
       '⑤ 돈이 마름은 지금 시장 상태의 \'시장에 돈이 마름\'을 짧은 충격으로 따로 센 것이고, 부도 걱정 급증은 상황판 빨간 점과 같은 기준(LQD가 IEF보다 2주 수익이 1.7%p 넘게 뒤처짐)입니다',
       'AI 투자 금액(빅테크 분기 설비투자)은 받을 곳이 없어 아직 신호에 넣지 않았습니다',
+      '내 메모: 생각나는 것을 말씀해 주시면 그 가지(가운데 시장 상태 또는 ①~⑤)에 날짜와 함께 붙여 둡니다',
       '자료: FRED(물가 · 기대 인플레 · 금리 · 실질금리 · 기간 프리미엄 · 금리차 · 고용 · 생산성 · GDP · 하이일드 스프레드)와 야후(S&P500 · 반도체 · 금 · 구리 · 유가 · 달러지수 · 원달러 · VIX · LQD · IEF). 날마다 종가 수집 때 함께 셉니다(scen.py)',
-      `시나리오 이름 · 사용자 판단 · 사용자 생각 · 우리 계좌 · 월가아재 전망은 포트폴리오 채널이 ${md(SCD.updated)}에 넘긴 자료입니다. 포트폴리오의 시나리오 글은 분기 점검 때(2 · 5 · 8 · 11월)만 바뀝니다. 신호와 기준은 Claude가 제안한 것이라 함께 고쳐 갈 수 있습니다`]));
+      `시나리오 이름 · 사용자 판단 · 사용자 생각 · 우리 계좌 · 월가아재 전망 · 틀 밖의 상황은 포트폴리오 채널이 ${md(SCD.updated)}에 넘긴 자료입니다. 포트폴리오의 시나리오 글은 분기 점검 때(2 · 5 · 8 · 11월)만 바뀝니다. 신호와 기준은 Claude가 제안한 것이라 함께 고쳐 갈 수 있습니다`]));
 }
 /* 맨 위 '시나리오' 탭 — 점검판 전체 */
 function renderScn(){
@@ -2644,9 +2748,16 @@ function renderScn(){
   minusFix(el);requestAnimationFrame(mmLines);
 }
 document.getElementById('vScn').onclick=e=>{
-  const sr=e.target.closest('[data-sc]');   /* 지도의 시나리오 칸 → 그 접는 칸을 펼치고 내려간다 */
-  if(sr){const f=document.querySelector(`#vScn .dsec[data-s="sc${sr.dataset.sc}"]`);
-    if(f){f.open=true;const hd=document.querySelector('.top');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-(hd?hd.getBoundingClientRect().height:0)-10,behavior:'smooth'});}}
+  const top=()=>{const hd=document.querySelector('.top');return hd?hd.getBoundingClientRect().height:0;};
+  const sp=e.target.closest('[data-step]');   /* ◀ ▶ — 지도를 앞 달 · 다음 달로 */
+  if(sp){if(sp.disabled)return;const S=scSnaps(), i=Math.max(0,Math.min(S.length-1,scCur(S)+(+sp.dataset.step)));
+    SCI=S[i].now?null:S[i].d;renderScn();return;}
+  const mi=e.target.closest('[data-mi]');     /* 지난 1년 흐름의 줄 → 그 달 지도로 올라간다 */
+  if(mi){const S=scSnaps(), x=S[+mi.dataset.mi];if(!x)return;SCI=x.now?null:x.d;renderScn();
+    const m=document.getElementById('mm');if(m)window.scrollTo({top:m.getBoundingClientRect().top+window.scrollY-top()-10,behavior:'smooth'});return;}
+  const sr=e.target.closest('[data-sc]');     /* 지도의 칸 → 그 칸의 가지를 지도 아래에 펼친다 */
+  if(sr){SCB=sr.dataset.sc;renderScn();
+    const b=document.getElementById('br');if(b){const r=b.getBoundingClientRect();if(r.top>window.innerHeight-120)window.scrollBy({top:r.top-window.innerHeight*0.35,behavior:'smooth'});}}
 };
 if(window.ResizeObserver)new ResizeObserver(()=>mmLines()).observe(document.getElementById('vScn'));   /* 글자 크기 · 화면 폭이 바뀌면 가지를 다시 그린다 */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mmLines());

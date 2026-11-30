@@ -649,6 +649,49 @@ class Scen(unittest.TestCase):
         self.assertEqual(st['top'], ['dry']); self.assertEqual(st['score']['dry'], 3)
         X.update({'^GSPC': mk(100, 105), '^SOX': mk(100, 110), 'GC=F': mk(100, 100), 'HG=F': mk(100, 106)})
         self.assertEqual(scen.state(X, days[-1])['top'], ['growth'])    # 반도체 · 구리 강세 + 금리 그대로
+    @staticmethod
+    def fake():
+        """모든 기호를 2023-01 ~ 2026-11-27로 채운 가짜 자료(날마다 · 주마다 · 달마다 · 분기마다)"""
+        import scen, datetime, math
+        d0, d1 = datetime.date(2023, 1, 2), datetime.date(2026, 11, 27)
+        days = [d0 + datetime.timedelta(days=i) for i in range((d1 - d0).days + 1)]
+        wd = [d for d in days if d.weekday() < 5]
+        X = {}
+        for i, k in enumerate(list(scen.FRED) + list(scen.YAHOO)):
+            f = lambda j, i=i: 100 + 10 * math.sin(j / (30 + 7 * i)) + j * 0.01
+            if k in ('PCEPILFE', 'CPILFESL', 'SAHMREALTIME', 'UNRATE'):
+                pts = [d for d in days if d.day == 1]
+            elif k in ('OPHNFB', 'A191RL1Q225SBEA'):
+                pts = [d for d in days if d.day == 1 and d.month in (1, 4, 7, 10)]
+            elif k == 'ICSA':
+                pts = [d for d in days if d.weekday() == 5]
+            else:
+                pts = wd
+            X[k] = [(d.isoformat(), f(j)) for j, d in enumerate(pts)]
+        return X
+    def test_need(self):
+        import scen
+        X = self.fake()
+        sig = scen.signals(X, '2026-11-27', False)
+        for k, v in sig.items():
+            for s in v:
+                self.assertTrue(s['need'], s['name'])     # 신호를 더하면 NEED(● 기준)도 같이 적는다
+        self.assertEqual([s.get('fork') for s in sig['3']].count('①과 가르는 신호'), 1)
+    def test_hist(self):
+        import scen
+        X = self.fake()
+        self.assertEqual(scen.month_ends(X, '2026-11-27', 2), ['2026-09-30', '2026-10-30'])   # 이번 달은 빼고, 달마다 마지막 평일
+        out = scen.build(X)
+        h = out['hist']
+        self.assertEqual(len(h), scen.HIST); self.assertEqual(h[0]['d'], '2025-11-28'); self.assertEqual(h[-1]['d'], '2026-10-30')
+        for a, b in zip(h, h[1:]):
+            self.assertEqual(b['agoD'], a['d']); self.assertEqual(b['ago'], a['n'])    # 그 달의 '한 달 전'은 앞 달 말
+        self.assertEqual(out['ago'], '2026-10-30')                                     # 지금은 지난달 말과 견준다
+        self.assertEqual({c['id']: c['ago'] for c in out['scen']}, h[-1]['n'])
+        self.assertEqual(out['stateAgo'], h[-1]['state'])
+        for c in out['scen']:
+            self.assertEqual(len(h[-1]['sig'][c['id']]), c['of'])                     # 지난 달도 신호 차례가 같다
+            self.assertEqual(h[-1]['n'][c['id']], sum(1 for x in h[-1]['sig'][c['id']] if x[0] == 1))
 
 
 class PreQuote(unittest.TestCase):
