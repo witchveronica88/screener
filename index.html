@@ -542,6 +542,21 @@ details.fold[open]>summary::after{content:'－'}
 .mxm[data-dt],.mxm[data-view],.sgl[data-dt]{cursor:pointer}
 .mxm .mk{color:var(--ink3);font-weight:600}
 .mxv{min-width:0;font-size:var(--fs-m);color:var(--ink)}
+/* 시나리오 점검판 */
+.scs,.scr{padding:10px 0;border-top:1px solid var(--s2)}
+.scr{cursor:pointer}
+.scn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:var(--fs-m);color:var(--ink);line-height:var(--lh-t)}
+.scn b{font-weight:600}.scs.on .scn>b:first-child{color:var(--on);font-weight:700}
+.scn small,.scv small{font-size:var(--fs-s);color:var(--ink3)}
+.scv{font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh);margin-top:3px}
+.scv b{color:var(--ink);font-weight:600}.scv b.g{color:var(--up)}.scv b.r{color:var(--dn)}
+.scd{letter-spacing:2px;white-space:nowrap;font-size:var(--fs-m)}
+.scd i,.sgr>i,.scv i.ar{font-style:normal}.scd .on,.sgr>i.on,.scv i.ar{color:var(--on)}.scd .off,.scd .na,.sgr>i.off,.sgr>i.na{color:var(--ink3)}
+.sgr{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--s2);font-size:var(--fs-m);color:var(--ink);line-height:var(--lh)}
+.blk .sgr:first-of-type,.dsec>.sgr:first-of-type{border-top:0}
+.sgr>i{flex-shrink:0;width:1em;text-align:center}
+.sgr small{display:block;font-size:var(--fs-s);color:var(--ink3);line-height:var(--lh)}
+.sgr small b{color:var(--ink);font-weight:600}
 .mxv>b{color:var(--ink);margin-right:4px}
 .mxv small{white-space:nowrap}
 .mxv small.wr{white-space:normal}   /* 긴 덧붙임(못 받은 값 · 자료 없음)은 줄을 바꾼다 — 가+ 최대에서 넘쳤다 */
@@ -979,6 +994,7 @@ let SCENS=[];
 
 let LIVE={}, STAMP=null, Q='';
 let DESK=null;
+let SCN=null, SCD=null;   /* 시나리오 점검판 — scen.json(신호 · scen.py) · scenarios.json(글 · 포트폴리오 채널이 넘긴 자료) */
 /* sort 'auto' = 직접 고르지 않음 → 옐로우닷이 켜진 종목이 있으면 추천순, 없으면 옐로우업다운 먼저(그다음 주가 낮은 순).
    예전에 저장된 기본값 'need'(직접 고른 표시 sortPick 없음)도 auto로 본다 */
 let st={grp:'all',sort:'auto',sortPick:0,px:{},open:null,help:0,fs:1,cust:{},view:'desk'};
@@ -2284,8 +2300,11 @@ function mxMood(){
     r.forEach(w=>{const k=w.last.m+(w.last.open?'o':'');(g[k]=g[k]||[]).push(w.sym);});
     R.push(r.length?{k:'과열',w:'월봉 꺾임',cl:'w',v:'· '+Object.keys(g).sort().reverse().map(k=>`${g[k].join(' · ')} ${+k.slice(5,7)}월${k.endsWith('o')?' <small>(진행 중 — 월말에 확정)</small>':''}`).join(' / ')}
       :hot.length?{k:'과열',w:'과열권',cl:'w',v:`· 월봉 ${hot.join(' · ')} — 아직 꺾이지 않음`}:{k:'과열',w:'없음',cl:'',v:'· 월봉 기준 · 최근 12개월'});}
+  if(SCN&&SCN.state&&SCD){const st=SCN.state, k=st.top[0];   /* 국면 — 시나리오 점검판의 지금 시장 상태 (누르면 시나리오 탭) */
+    R.push({k:'국면',w:st.top.length?st.top.map(scName).join(' · '):'뚜렷하지 않음',cl:{dry:'r',slow:'w',infl:'w',growth:'g'}[k]||'',
+      v:`<small>(한 달 새 · ${st.top.length?st.score[k]+'/3':'두 가지 넘게 맞는 상태 없음'})</small>`,dt:'SCN'});}
   return R.length?`<div class="mx"><div class="mxt"><span>분위기</span></div>`+
-    R.map(r=>`<div class="mxm" data-dt="VIX"><span class="mk">${r.k}</span><div class="mxv"><b class="${r.cl}">${r.w}</b>${r.n?` <small>(${r.n})</small>`:''} ${r.v}</div></div>`).join('')+`</div>`:'';
+    R.map(r=>`<div class="mxm" data-dt="${r.dt||'VIX'}"><span class="mk">${r.k}</span><div class="mxv"><b class="${r.cl}">${r.w}</b>${r.n?` <small>(${r.n})</small>`:''} ${r.v}</div></div>`).join('')+`</div>`:'';
 }
 /* 진입 신호 — 옐로우닷(지수 셋 · 종목 탭). 켜진 지수만 한 줄씩(과거 15일 · 30일), 꺼진 곳은 한 줄로. 장중이면 지수마다 지금 가격으로 */
 const pastCells=p=>`<span class="fg">15일 ${pctCell(p.hitF,p.nF)}</span> <span class="fg">30일 ${pctCell(p.hit,p.n)}</span>`;
@@ -2499,16 +2518,79 @@ function renderDesk(){
   el.querySelectorAll('.dsec').forEach(x=>DOPEN[x.dataset.s]=x.open);
   const u=new Date(DESK.updated);
   const ut=`${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')}`;
-  const T=[['SUM','요약'],...DESK.cards.map(c=>[c.base,c.base]),['VIX','분위기']];   /* VIX 탭 → 분위기(2026-11-25 사용자) — VIX · 부도 걱정 · 월봉 과열이 함께 있는 탭 */
+  const T=[['SUM','요약'],...DESK.cards.map(c=>[c.base,c.base]),['VIX','분위기'],['SCN','시나리오']];   /* 시나리오 점검판(2026-11-30 사용자) */   /* VIX 탭 → 분위기(2026-11-25 사용자) — VIX · 부도 걱정 · 월봉 과열이 함께 있는 탭 */
   if(!T.some(t=>t[0]===DTAB))DTAB='SUM';
   const c=DESK.cards.find(x=>x.base===DTAB);
-  const body=DTAB==='SUM'?deskSum():DTAB==='VIX'?deskVix(DESK.market,DESK.uvix,DESK.uvixDip)+secTable(['VIX','UVIX']):deskCard(c);
+  const body=DTAB==='SUM'?deskSum():DTAB==='VIX'?deskVix(DESK.market,DESK.uvix,DESK.uvixDip)+secTable(['VIX','UVIX']):DTAB==='SCN'?deskScen():deskCard(c);
   el.innerHTML=`<div class="tabs" style="padding:0 0 8px">${T.map(t=>`<button class="tab${t[0]===DTAB?' on':''}" data-dt="${t[0]}">${t[1]}</button>`).join('')}</div>`+
-    (DTAB==='SUM'?'':`<div class="dstamp"><b>${md(DESK.asof)}</b> 미국 종가 기준 · ${ut} 갱신</div>`)+
+    (DTAB==='SUM'?'':DTAB==='SCN'?(SCN?`<div class="dstamp"><b>${md(SCN.asof)}</b> 미국 종가 기준 · 물가 · 고용 · 성장은 발표된 마지막 달 · 분기</div>`:'')
+      :`<div class="dstamp"><b>${md(DESK.asof)}</b> 미국 종가 기준 · ${ut} 갱신</div>`)+
     (LASTD&&LASTD>DESK.asof?`<div class="dstale">상황판 계산이 종가보다 늦습니다. 종가는 ${md(LASTD)}, 상황판은 ${md(DESK.asof)} 기준입니다. 상황판 계산이 실패했을 수 있습니다.</div>`
       :(!LASTD||LASTD<DESK.asof)&&missedDays(DESK.asof)?`<div class="dstale">${staleMsg(missedDays(DESK.asof),'상황판이')}</div>`:'')+body+   /* 종가도 같은 날짜면 맨 위 '종가가 … 늦습니다'가 이미 말한다 */
-    (DTAB==='SUM'?'':dsec('meta','계산 기준',ul([...metaLines(),'가격은 야후 일봉, 현재 분할·병합 보정 기준'])));
+    (DTAB==='SUM'||DTAB==='SCN'?'':dsec('meta','계산 기준',ul([...metaLines(),'가격은 야후 일봉, 현재 분할·병합 보정 기준'])));
   minusFix(el);
+}
+/* ── 시나리오 점검판 (2026-11-30 사용자: 예상하는 시나리오를 여러 개 두고 지금이 어느 쪽에 가까운지 한눈에) ──
+   맨 위 결론(지금 가까운 시장 상태 · 원인은 단정하지 않음) → 지금 시장 상태 넷 → 시나리오 ①~⑤(맞는 신호 점 · 한 달 전) →
+   접는 칸: 시나리오마다 신호 · 사용자 생각 · 우리 계좌, 월가아재 전망, 시나리오를 보는 법, 틀 밖의 상황, 포트폴리오 규칙, 지금 숫자, 점검판 기준.
+   판단을 돕는 화면이지 사고팔라는 신호가 아니다 */
+const SC_MARK={'1':['on','●'],'-1':['off','○'],'0':['na','–']};
+const SC_NO='①②③④⑤';
+const scDots=sig=>`<span class="scd">${sig.map(x=>{const m=SC_MARK[String(x.st)];return `<i class="${m[0]}">${m[1]}</i>`;}).join('')}</span>`;
+const scName=k=>((SCD&&SCD.states.find(x=>x.key===k))||{}).name||k;
+function scHead(st){   /* 결론 — 가장 가까운 시장 상태. 원인은 확인하기 전에 단정하지 않는다(사용자 규칙) */
+  if(!st)return '시장 상태를 셀 자료가 모자랍니다.';
+  if(!st.top.length)return '지금은 네 가지 시장 상태 가운데 뚜렷하게 가까운 것이 없습니다. 원인은 아직 모릅니다.';
+  const k=st.top[0];
+  const why=st.score[k]===3?{dry:'한 달 새 주식 · 금 · 구리가 함께 빠졌습니다',growth:'한 달 새 반도체 · 구리가 오르고 금리는 그대로입니다',
+    infl:'한 달 새 금 · 구리와 장기금리가 함께 올랐습니다',slow:'한 달 새 금은 오르고 구리와 금리는 내렸습니다'}[k]
+    :`한 달 새 ${st.parts[k].filter(x=>x[1]).map(x=>x[0]).join(' · ')}이 맞습니다(세 가지 가운데 두 가지)`;
+  return `지금은 '${st.top.map(scName).join("' · '")}'에 가장 가깝습니다. ${why}. 원인은 아직 모릅니다.`;
+}
+function scState(st,ago){
+  const mv=st.moves, p=(k,v)=>`${k} <b class="${sc(v)}">${sg(v)}</b>`;
+  return `<div class="mx"><div class="mxt"><span>지금 시장 상태 · 한 달 새</span><span>● 맞음 · ○ 아님</span></div>`+
+    SCD.states.map(x=>{const on=st.top.includes(x.key), a=ago&&ago.score?ago.score[x.key]:null;
+      return `<div class="scs${on?' on':''}"><div class="scn"><b>${x.name}</b><span class="scd">${(st.parts[x.key]||[]).map(q=>`<i class="${q[1]?'on':'na'}">${q[1]?'●':'○'}</i>`).join('')}</span><b>${st.score[x.key]}/3</b>${a!=null?`<small>한 달 전 ${a}/3</small>`:''}</div>`+
+        `<div class="scv">${x.look}${on?` — <b>${x.acct}</b>`:''}</div></div>`;}).join('')+
+    `<div class="scs"><div class="scv">${p('주식',mv['주식'])} · ${p('반도체',mv['반도체'])} · ${p('금',mv['금'])} · ${p('구리',mv['구리'])} · 10년 금리 <b class="${sc(mv['10년 금리'])}">${mv['10년 금리']>0?'+':''}${mv['10년 금리'].toFixed(2)}%p</b></div></div></div>`;
+}
+function scList(){
+  return `<div class="mx"><div class="mxt"><span>시나리오 · 맞는 신호</span><span>● 그쪽 · ○ 반대 · – 아직</span></div>`+
+    SCN.scen.map(c=>{const d=SCD.scen.find(x=>x.id===c.id)||{}, ar=c.n>c.ago?'↑':c.n<c.ago?'↓':'';
+      return `<div class="scr" data-sc="${c.id}"><div class="scn"><b>${SC_NO[c.id-1]} ${d.short||''}</b>${badge(d.pill,d.pc==='on'?'on':'')}</div>`+
+        `<div class="scv">${scDots(c.sig)} <b>${c.n}/${c.of}</b> <small>한 달 전 ${c.ago}/${c.of}${ar?` <i class="ar">${ar}</i>`:''}</small></div></div>`;}).join('')+`</div>`;
+}
+function scFold(c){
+  const d=SCD.scen.find(x=>x.id===c.id)||{};
+  const rows=c.sig.map(x=>{const m=SC_MARK[String(x.st)];
+    return `<div class="sgr"><i class="${m[0]}">${m[1]}</i><div>${x.name}<small>${x.na?'자료 없음':x.val}${x.date?` · ${md(x.date)}`:''}</small></div></div>`;}).join('');
+  return dsec('sc'+c.id,`${SC_NO[c.id-1]} ${d.name||''}`,
+    blk(`신호 ${c.n}/${c.of} <small>(한 달 전 ${c.ago}/${c.of})</small>`,rows)+
+    blk(`사용자 생각 ${badge(d.pill,d.pc==='on'?'on':'')}`,ul(d.words||[]))+
+    blk('우리 계좌는',ul([`힘을 쓸 자산: ${d.assets}`,`버티거나 버는 쪽: ${d.strong}`,`약한 쪽: ${d.weak}`])));
+}
+function deskScen(){
+  if(!SCN||!SCD)return `<div class="dstamp">${SCN===false||SCD===false?'시나리오 자료가 아직 없습니다. 다음 종가 수집(한국 아침 6시 16분쯤 · 서머타임 5시 16분쯤) 때 만들어집니다.':'시나리오 자료를 불러오는 중입니다.'}</div>`;
+  const st=SCN.state;
+  return `<div class="dhead1">${scHead(st)}</div>`+(st?scState(st,SCN.stateAgo):'')+scList()+
+    SCN.scen.map(scFold).join('')+
+    dsec('scw',`월가아재 전망 <small>(${md(SCD.wolga.date)})</small>`,ul(SCD.wolga.lines))+
+    dsec('scc','시나리오를 보는 법',ul(SCD.common))+
+    dsec('sco','틀 밖의 상황',SCD.outside.map(o=>blk(o.name,ul([`약한 곳: ${o.weak}`,`대응: ${o.act}`]))).join(''))+
+    dsec('scp','포트폴리오 규칙과 닿는 것',ul([...SCD.rules,`계좌: ${SCD.accounts}`]))+
+    dsec('scn','지금 숫자',SCN.nums.map(r=>`<div class="sgr"><div><b>${r.name}</b> <small style="display:inline">${r.date}</small><small>지금 <b>${r.now}</b> · 3개월 전 ${r.p3} · 1년 전 ${r.p12}</small></div></div>`).join(''))+
+    dsec('scb','점검판 기준',ul([
+      '판단을 돕는 화면이고 사고팔라는 신호가 아닙니다. 옐로우닷 · 옐로우업다운 계산과는 상관없습니다',
+      '<b>●</b> 그 시나리오 쪽 · <b>○</b> 반대 쪽 · <b>–</b> 아직 애매하거나 자료가 없음. 시나리오마다 ●의 수를 셉니다(신호 수가 시나리오마다 달라 수만 견주지 않습니다)',
+      '3개월은 91일 전, 한 달은 30일 전 값과 견줍니다. 고점은 받은 자료 전체에서 가장 높은 종가입니다',
+      '한 달 전 숫자는 그때 이미 나와 있던 자료로 다시 셉니다 — 물가는 관측 달 뒤 약 2달, 고용은 5주, 생산성 · GDP는 4달 뒤에 나와서 그만큼 늦춰 셉니다',
+      '지금 시장 상태: 한 달 새 값이 ±1%(10년 금리는 ±0.1%p) 안이면 그대로로 보고, 세 가지 모습 가운데 두 가지 넘게 맞는 상태를 고릅니다. 같은 수면 모두 적습니다',
+      '③의 \'금리가 오르는데 달러가 약해짐\'은 다른 시나리오와 가르는 신호입니다 — 보통은 금리가 오르면 달러도 강해집니다',
+      '⑤ 돈이 마름은 지금 시장 상태의 \'시장에 돈이 마름\'을 짧은 충격으로 따로 센 것이고, 부도 걱정 급증은 상황판 빨간 점과 같은 기준(LQD가 IEF보다 2주 수익이 1.7%p 넘게 뒤처짐)입니다',
+      'AI 투자 금액(빅테크 분기 설비투자)은 받을 곳이 없어 아직 신호에 넣지 않았습니다',
+      '자료: FRED(물가 · 기대 인플레 · 금리 · 실질금리 · 기간 프리미엄 · 금리차 · 고용 · 생산성 · GDP · 하이일드 스프레드)와 야후(S&P500 · 반도체 · 금 · 구리 · 유가 · 달러지수 · 원달러 · VIX · LQD · IEF). 날마다 종가 수집 때 함께 셉니다(scen.py)',
+      `시나리오 이름 · 사용자 판단 · 사용자 생각 · 우리 계좌 · 월가아재 전망은 포트폴리오 채널이 ${md(SCD.updated)}에 넘긴 자료입니다. 포트폴리오의 시나리오 글은 분기 점검 때(2 · 5 · 8 · 11월)만 바뀝니다. 신호와 기준은 Claude가 제안한 것이라 함께 고쳐 갈 수 있습니다`]));
 }
 /* 계산 기준 — 종목별 탭은 '계산 기준' 칸으로, 요약 탭은 '이 상황판의 기준' 맨 위에 한 번만 */
 function metaLines(){
@@ -2519,6 +2601,9 @@ document.getElementById('vDesk').onclick=async e=>{
   if(e.target.closest('#lvGo,#lvX,#lvKeySave,#lvDel,#lvDelA')){await liveClick(e);return;}
   const vw=e.target.closest('[data-view]');
   if(vw){navGo(()=>{st.view=vw.dataset.view;save();syncView();render();window.scrollTo(0,0);});return;}
+  const sr=e.target.closest('[data-sc]');
+  if(sr){const f=document.querySelector(`#vDesk .dsec[data-s="sc${sr.dataset.sc}"]`);
+    if(f){f.open=true;const hd=document.querySelector('.top');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-(hd?hd.getBoundingClientRect().height:0)-10,behavior:'smooth'});}return;}
   const t=e.target.closest('[data-dt]');
   if(t){if(t.dataset.dt!==DTAB)navGo(()=>{DTAB=t.dataset.dt;renderDesk();window.scrollTo(0,0);});return;}
   const r=e.target.closest('.hit');if(!r)return;
@@ -2564,6 +2649,8 @@ fBack.onclick=()=>history.back();
 fTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 addEventListener('scroll',()=>{const h=window.scrollY<innerHeight*.8;if(fTop.hidden!==h)fTop.hidden=h;},{passive:true});
 history.replaceState({...navNow(),d:0},'');navBtns();
+Promise.all(['./scen.json','./scenarios.json'].map(u=>fetch(u+'?'+Date.now()).then(r=>r.ok?r.json():false).catch(()=>false)))
+  .then(([a,b])=>{SCN=a;SCD=b;if(st.view==='desk'&&DESK)renderDesk();});
 fetch('./desk.json?'+Date.now())
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(j=>{DESK=j;if(LVS&&!LVS.busy&&LIVE0)lvApply();if(st.view==='desk')renderDesk();else if(cw())render();})

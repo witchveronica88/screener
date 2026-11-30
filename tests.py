@@ -630,6 +630,27 @@ class DipYear(unittest.TestCase):
         self.assertIn('anyRetY', a); self.assertIn('anyUpY', a)
 
 
+class Scen(unittest.TestCase):
+    """시나리오 점검판 — 신호 문턱 · 발표 늦음 · 지금 시장 상태 고르기"""
+    def test_tri_upto(self):
+        import scen
+        self.assertEqual(scen.tri(0.2, 0.1, -0.1), 1); self.assertEqual(scen.tri(-0.1, 0.1, -0.1), -1)
+        self.assertEqual(scen.tri(0.05, 0.1, -0.1), 0); self.assertIsNone(scen.tri(None, 0.1, -0.1))
+        s = [('2026-09-01', 1.0), ('2026-10-01', 2.0)]
+        self.assertEqual(scen.upto(s, '2026-11-20', 58), [('2026-09-01', 1.0)])     # 10월 값은 11/28쯤 나와 11/20에는 없었다
+        self.assertEqual(len(scen.upto(s, '2026-11-28', 58)), 2)
+    def test_state(self):
+        import scen, datetime
+        d0 = datetime.date(2026, 1, 1)
+        days = [(d0 + datetime.timedelta(days=i)).isoformat() for i in range(60)]
+        mk = lambda a, b: [(d, a + (b - a) * i / 59) for i, d in enumerate(days)]
+        X = {'^GSPC': mk(100, 90), '^SOX': mk(100, 80), 'GC=F': mk(100, 90), 'HG=F': mk(100, 85), 'DGS10': mk(4.0, 4.0)}
+        st = scen.state(X, days[-1])
+        self.assertEqual(st['top'], ['dry']); self.assertEqual(st['score']['dry'], 3)
+        X.update({'^GSPC': mk(100, 105), '^SOX': mk(100, 110), 'GC=F': mk(100, 100), 'HG=F': mk(100, 106)})
+        self.assertEqual(scen.state(X, days[-1])['top'], ['growth'])    # 반도체 · 구리 강세 + 금리 그대로
+
+
 class PreQuote(unittest.TestCase):
     """pre.py — Webull 시세에서 오늘 프리장 거래만 고른다(화면 wbQuote와 같은 셈)"""
     def test_pre(self):

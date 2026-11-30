@@ -40,12 +40,18 @@ jobs:
         continue-on-error: true    # 상황판이 실패해도 종가는 저장한다
         run: python3 -u desk.py
 
+      - name: 시나리오 점검판 계산
+        if: steps.chk.outputs.skip != 'true'
+        continue-on-error: true    # 점검판이 실패해도 종가 · 상황판은 저장한다
+        run: python3 -u scen.py
+
       - name: 커밋
         if: steps.chk.outputs.skip != 'true'
         run: |
           git config user.name  "github-actions"
           git config user.email "actions@github.com"
           git add data.json desk.json desk_log.json
+          if [ -f scen.json ]; then git add scen.json; fi
           git diff --staged --quiet || git commit -m "종가 갱신 $(date -u +%Y-%m-%d)"
           git pull --rebase origin main   # 실행 중 tickers.txt가 바뀌었어도 푸시되게
           git push
