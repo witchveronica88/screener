@@ -50,7 +50,7 @@ v3.0 (2026-11-23 사용자: 블로그 원문은 이제 중요하지 않다 — �
   desk_log.json은 v2.x 원문 판정을 화면에 보인 그대로 남긴 기록(2026-11-23까지)이다. 더 쓰지 않고 고치지도 않는다.
 """
 import urllib.request, csv, io, json, time, datetime, sys
-from market import (UA, fetch, sma, indicators, is_dip, dip_past, any_past, dip_targets, TARGET, TARGET2, DIP_DAYS, DIP_FAST)
+from market import (UA, fetch, drop_glitch, sma, indicators, is_dip, dip_past, any_past, dip_targets, TARGET, TARGET2, DIP_DAYS, DIP_FAST)
 
 RULE = '옐로우닷 v3.1'
 PAIRS = [('UPRO', 'SPY'), ('TQQQ', 'QQQ'), ('SOXL', 'SOXX')]   # (과거 결과를 셀 3배 상품, 기준자산) — 화면 순서
@@ -591,6 +591,10 @@ def main():
     asof = bars['SPY'][-1]['d']                       # 기준 거래일: 미국 주식 마지막 확정 봉. VIX가 더 앞서 있으면 맞춘다
     for s in SYMS:
         bars[s] = [b for b in bars[s] if b['d'] <= asof]
+    for prod, base in PAIRS:                          # 3배 상품의 하루짜리 가격 오류는 빼고 센다 (종목 탭과 같은 규칙)
+        bars[prod], bad = drop_glitch(bars[prod], bars[base], 3)
+        for x in bad:
+            print(f"{prod}: 가격 오류로 뺀 날 {x['d']} ${x['c']} (전날 ${x['prev']} · 다음 날 ${x['next']})")
 
     fut = fetch_vx(bars['^VIX'][-1]['d'])
     vxf = None

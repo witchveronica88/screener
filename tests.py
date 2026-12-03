@@ -144,6 +144,55 @@ class FillLast(unittest.TestCase):
         self.assertEqual(len(out), 1)
 
 
+class Glitch(unittest.TestCase):
+    """레버리지 상품만 하루 튀었다가 제자리로 돌아온 날(야후 자료 오류)은 뺀다 — 기초자산도 같이 움직였으면 진짜 날"""
+    def series(self, prod, base):
+        D = ['2024-05-30', '2024-05-31', '2024-06-03', '2024-06-04', '2024-06-05']
+        return ([{'d': d, 'o': c, 'h': c, 'l': c, 'c': c, 'v': 1000, 'a': c} for d, c in zip(D, prod)],
+                [{'d': d, 'o': c, 'h': c, 'l': c, 'c': c} for d, c in zip(D, base)])
+
+    def test_dfen_2024_06_03(self):
+        # 실제 값: DFEN $28.56 → $10.17 → $28.93, 기초 ITA는 그대로
+        P, B = self.series([27.19, 28.56, 10.17, 28.93, 29.30], [44.60, 45.34, 45.52, 45.59, 45.80])
+        out, bad = market.drop_glitch(P, B, 3)
+        self.assertEqual([b['d'] for b in out], ['2024-05-30', '2024-05-31', '2024-06-04', '2024-06-05'])
+        self.assertEqual(bad, [{'d': '2024-06-03', 'c': 10.17, 'prev': 28.56, 'next': 28.93, 'base': 0.4}])
+
+    def test_real_v_with_base_kept(self):
+        # 기초자산도 −13% → +15%로 같이 움직인 V자는 진짜 날이라 그대로
+        P, B = self.series([50, 50, 30, 49.5, 50], [100, 100, 87, 100, 100])
+        out, bad = market.drop_glitch(P, B, 3)
+        self.assertEqual((len(out), bad), (5, []))
+
+    def test_retl_2021_01_27_kept(self):
+        # 실제 값: RETL +35.4% → −27.8%(게임스톱 소동)로 전날 값의 4% 안에 돌아왔지만 XRT도 +12.0% → −9.1% — 진짜 날
+        P, B = self.series([29.532, 35.718, 48.366, 34.926, 40.828], [76.18, 81.43, 91.23, 82.97, 88.01])
+        self.assertEqual(market.drop_glitch(P, B, 3)[1], [])
+
+    def test_jump_that_stays_kept(self):
+        # 다음 날 제자리로 안 돌아오면(분할 반영 전 · 진짜 급변) 빼지 않는다
+        P, B = self.series([50, 50, 20, 20.5, 21], [100, 100, 100, 100, 100])
+        self.assertEqual(market.drop_glitch(P, B, 3)[1], [])
+
+    def test_last_day_kept(self):
+        # 마지막 날은 다음 날을 아직 모르니 그대로 둔다
+        P, B = self.series([50, 50, 50, 50, 20], [100, 100, 100, 100, 100])
+        self.assertEqual(len(market.drop_glitch(P, B, 3)[0]), 5)
+
+    def test_missing_base_day_kept(self):
+        P, B = self.series([27.19, 28.56, 10.17, 28.93, 29.30], [44.60, 45.34, 45.52, 45.59, 45.80])
+        B = [b for b in B if b['d'] != '2024-06-03']
+        self.assertEqual(market.drop_glitch(P, B, 3)[1], [])
+        self.assertEqual(market.drop_glitch(P, [], 3), (P, []))   # 기초자산을 못 받으면 그대로
+
+    def test_dfen_risk_values(self):
+        # 오류 날($10.17)이 있으면 3년 최대 낙폭이 −64.4%로 잡히고, 빼면 계속 오른 값이라 0%다
+        import prices
+        P, B = self.series([27.19, 28.56, 10.17, 28.93, 29.30], [44.60, 45.34, 45.52, 45.59, 45.80])
+        self.assertEqual(prices.record(P)['mdd3y'], -64.4)
+        self.assertEqual(prices.record(market.drop_glitch(P, B, 3)[0])['mdd3y'], 0.0)
+
+
 class DipTargets(unittest.TestCase):
     """옐로우닷 다음 날 시가에 샀다면 +10% 목표가와 처음 닿은 날"""
     def test_hit_day(self):

@@ -169,6 +169,38 @@ def fetch(sym):
     return out
 
 
+GLITCH_JUMP = 0.35        # 상품이 하루 이만큼 넘게 움직이고
+GLITCH_BACK = 0.04        # 다음 날 전날 값의 이 안으로 돌아왔는데
+GLITCH_GAP = 0.25         # 그 이틀 모두 '기초자산 등락 × 배수'와 이만큼 넘게 다르면 가격 오류로 본다
+
+
+def drop_glitch(P, B, lev):
+    """레버리지 상품 일봉 P에서 하루짜리 가격 오류를 뺀다 → (고친 일봉, 뺀 날 목록 [{d, c, prev, next, base}]).
+       기초자산 B는 그대로인데 상품만 하루 크게 튀었다가 다음 날 제자리로 돌아온 날이다 — 실제로 그 값에 거래된 적이 없다.
+       2026-12-03 사용자 결정: DFEN 2024-06-03 $10.17(전날 $28.56 · 다음 날 $28.93 · 기초 ITA는 그날 +0.4%)이 야후 자료에 그대로 있어
+       3년 최대 낙폭 −65.1%(빼면 −59.3%) · 하루 꼬리 손실 −10.6%(−9.1%)로 부풀었다.
+       진짜 급락 · 급등은 기초자산도 같이 움직여서 걸리지 않는다 — RETL 2021-01-27 +35.4% → 다음 날 −27.8%(게임스톱 소동)는
+       XRT도 +12.0% → −9.1%라 그대로다(기초자산을 안 보고 가격만 보면 이 날도 빠진다).
+       마지막 날은 다음 날을 아직 몰라 그대로 둔다(다음 수집 때 걸린다). 기초자산 값이 없는 날도 그대로"""
+    if not P or not B:
+        return P, []
+    bc = {b['d']: b['c'] for b in B}
+    out, bad = [], []
+    for i, x in enumerate(P):
+        if 0 < i < len(P) - 1:
+            a, c = P[i - 1], P[i + 1]
+            r1, r2 = x['c'] / a['c'] - 1, c['c'] / x['c'] - 1
+            if (abs(r1) > GLITCH_JUMP and abs(c['c'] / a['c'] - 1) < GLITCH_BACK
+                    and a['d'] in bc and x['d'] in bc and c['d'] in bc):
+                b1, b2 = bc[x['d']] / bc[a['d']] - 1, bc[c['d']] / bc[x['d']] - 1
+                if abs(r1 - lev * b1) > GLITCH_GAP and abs(r2 - lev * b2) > GLITCH_GAP:
+                    bad.append({'d': x['d'], 'c': round(x['c'], 4), 'prev': round(a['c'], 4),
+                                'next': round(c['c'], 4), 'base': round(b1 * 100, 1)})
+                    continue
+        out.append(x)
+    return out, bad
+
+
 # ───────────── 지표 ─────────────
 def sma(v, n):
     out = [None] * len(v); s = 0.0

@@ -195,11 +195,24 @@ def main():
     series = {}   # 상관 계산용 {티커: {날짜: 종가}}
     hist = {}     # 옐로우닷을 기초자산으로 다시 판정할 때 쓰는 상품 일봉
     adj = {}      # 기초자산 대비 비교용 {티커: {날짜: 수정종가}} 최근 1년 남짓
+    refH = {}     # 기초자산 일봉 — 가격 오류 가리기 · 옐로우닷 판정 · 회복 여부
+    fixed = []    # 뺀 가격 오류 날 (레버리지 상품만 · market.drop_glitch)
+
+    def base_of(ref):
+        if ref not in refH:
+            refH[ref] = market.fetch(ref)
+            time.sleep(0.4)
+        return refH[ref]
+
     for tk in TICKERS:
         h = market.fetch(tk)
         if not h:
             print(f'{tk}: 데이터 없음' + (' — 지난 값 유지' if tk in prev else ''))
             continue
+        if tk in REF:
+            # 기초자산은 그대로인데 상품만 하루 튀었다가 제자리로 돌아온 날(야후 자료 오류)은 빼고 센다
+            h, bad = market.drop_glitch(h, base_of(REF[tk][0]), REF[tk][1])
+            fixed += [{'t': tk, **b} for b in bad]
         rec = data[tk] = record(h)
         series[tk] = {b['d']: b['c'] for b in h}
         adj[tk] = {b['d']: b['a'] for b in h[-260:]}
@@ -239,14 +252,10 @@ def main():
                                      'corr': round(x[2], 2) if x[2] is not None else None, 'n': x[3]}
 
     # 기초자산 — 옐로우닷 판정, 회복 여부, 최근 1년 수익률 비교(수정종가 기준, 두 종목 모두 값이 있는 날만)
-    refH = {}
     for tk, (ref, lev) in REF.items():
         if tk not in adj:
             continue
-        if ref not in refH:
-            refH[ref] = market.fetch(ref)
-            time.sleep(0.4)
-        if not refH[ref]:
+        if not base_of(ref):
             continue                       # 기초자산을 못 받으면 상품 자체 판정을 그대로 둔다
         y = yellow(refH[ref], hist[tk], ref, tk in UD)
         if y:
@@ -283,6 +292,7 @@ def main():
         'updated': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes'),
         'count': len(data),
         'data': data,
+        'fixed': fixed,   # 빼고 센 가격 오류 날 {t, d, c(그날 값), prev, next, base(기초자산 그날 등락 %)}
     }
     with open('data.json', 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
@@ -291,6 +301,8 @@ def main():
     print(f'\n완료 — 새로 받음 {fresh}/{len(TICKERS)}종목')
     if market.FILLED:
         print(f'일봉이 아직 없어 시세 요약으로 마지막 하루를 채움 {len(market.FILLED)}종목:', ' '.join(market.FILLED))
+    if fixed:
+        print('가격 오류로 뺀 날:', ' · '.join(f"{x['t']} {x['d']} ${x['c']} (전날 ${x['prev']} · 다음 날 ${x['next']})" for x in fixed))
     if stale:
         print('지난 값 유지:', ' '.join(stale))
     if missing:
