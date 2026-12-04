@@ -2003,12 +2003,10 @@ const LV_KEY='scr_fh';
 let LVQ=null;
 const fhKey=()=>{try{return localStorage.getItem(LV_KEY)||'';}catch(e){return '';}};
 /* 프리장 (2026-11-25 사용자: 프리장 안 떠 — Finnhub 무료 키는 프리장 가격을 주지 않는다)
-   뉴욕 평일 4:00~9:30에 누르면 Alpaca 무료 키(모의 투자 계좌 · 이 기기에만)로 받는다. 무료는 IEX 거래소 한 곳의 실시간 거래라,
-   거기서 오늘 거래가 없는 기호는 15분 늦은 전체 거래소(delayed_sip)로 한 번 더 찾는다 — 무료 키가 그것을 막으면 그냥 넘어간다 */
-const AP_ID='scr_ak', AP_SEC='scr_as';
+   뉴욕 평일 4:00~9:30에 누르면 키 없이 Webull(실시간) · 트레이딩뷰(15분 늦음) · 서버가 받아 둔 값(pre.json)을 함께 받아 기호마다 가장 새 가격을 쓴다(preRun).
+   2026-12-04 사용자: 프리장이 안 받힌다, Alpaca는 가입할 생각 없다 → Alpaca 키 칸을 없애고 트레이딩뷰를 넣었다 */
 const lsGet=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
-const apKey=()=>{const a=lsGet(AP_ID), b=lsGet(AP_SEC);return a&&b?[a,b]:null;};
 function lvCalc(s,h,l,c){
   const hh=Math.max(...s.h4,h), ll=Math.min(...s.l4,l), k=hh===ll?50:(c-ll)/(hh-ll)*100;
   const d=c-s.pc, g=(s.g*13+Math.max(d,0))/14, lo=(s.l*13+Math.max(-d,0))/14, rsi=lo===0?100:100-100/(1+g/lo);
@@ -2034,36 +2032,8 @@ function nyPre(){   // 지금이 뉴욕 평일 프리장(4:00~9:30)인가
   const n=Date.now()/1000, hm=nyHM(n), wd=new Date(n*1000).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'});
   return wd!=='Sat'&&wd!=='Sun'&&hm>=400&&hm<930;
 }
-function apQuote(x){   // Alpaca 스냅숏 하나 → Finnhub 모양 {c,h,l,pc,t} (프리장은 고가 · 저가 없이 마지막 거래 하나)
-  const tr=x&&x.latestTrade; if(!tr||!(tr.p>0))return null;
-  const t=Date.parse(tr.t)/1000; if(!(t>0))return null;
-  const day=nyDay(t), db=x.dailyBar, pb=x.prevDailyBar, dd=db&&db.t?nyDay(Date.parse(db.t)/1000):'';
-  return {c:tr.p,h:tr.p,l:tr.p,pc:(db&&dd&&dd<day?db.c:pb&&pb.c)||0,t};
-}
-async function apFetch(syms,key){   // 50개씩 한 번에 (무료 1분 200번) — 받은 것은 LVS.q, 못 받은 것은 LVS.fail
-  const H={'APCA-API-KEY-ID':key[0],'APCA-API-SECRET-KEY':key[1]};
-  const get=async(list,feed)=>{
-    const r=await fetch(`https://data.alpaca.markets/v2/stocks/snapshots?symbols=${list.map(encodeURIComponent).join(',')}&feed=${feed}`,{headers:H});
-    if(feed==='iex'&&(r.status===401||r.status===403))throw 'key';
-    if(!r.ok)return null;
-    const j=await r.json();return (j&&j.snapshots)||j||{};
-  };
-  const today=nyDay(Date.now()/1000), Q={}, put=(m,list)=>{for(const x of list){const q=apQuote(m[x]);if(q&&(!Q[x]||q.t>Q[x].t))Q[x]=q;}};
-  for(let i=0;i<syms.length;i+=50){
-    const part=syms.slice(i,i+50), m=await get(part,'iex');
-    if(m)put(m,part);
-    else for(const x of part){const m1=await get([x],'iex');if(m1)put(m1,[x]);}   // 한 기호 때문에 묶음이 막히면 하나씩
-    LVS.done=Math.min(i+50,syms.length);lvUI();
-  }
-  const late=syms.filter(x=>!Q[x]||nyDay(Q[x].t)<today);
-  for(let i=0;i<late.length;i+=50){
-    let m=null; try{m=await get(late.slice(i,i+50),'delayed_sip');}catch(e){}
-    if(!m)break; put(m,late.slice(i,i+50));
-  }
-  for(const x of syms){if(Q[x])LVS.q[x]=Q[x];else LVS.fail.push(x);}
-}
 /* 프리장 먼저 — Webull 공개 시세(2026-11-25 사용자: 프리장 받아올 방법): 키 없이 브라우저에서 바로 받히고(CORS) 50개씩 한 번에, 프리장 실시간 가격(pPrice).
-   공식 API가 아니라 Webull 앱 · 사이트가 쓰는 주소라 막힐 수 있다 — 막히면 Alpaca 무료 키(있으면)로.
+   공식 API가 아니라 Webull 앱 · 사이트가 쓰는 주소라 막힐 수 있다(2026-11-25 사용자 폰 · 한국 통신망에서 '연결이 안 됨') — 그래도 트레이딩뷰 · 서버 값을 함께 받는다.
    종목 번호(tickerId)는 wbid.json, 거기 없는 기호(새로 넣은 종목)는 그 자리에서 찾아 이 기기에 둔다 */
 const WBH=['https://quotes-gw.webullfintech.com/api','https://quotes-gw.webullbroker.com/api'];   // 같은 시세 두 주소 — 앞이 안 되면 뒤로
 let WBID=null, wbWhy='';
@@ -2109,6 +2079,32 @@ async function wbFetch(syms){   // 받은 것은 LVS.q, 못 받은 것은 LVS.fa
   }
   if(!got){wbWhy=wbWhy||'시세가 비어 있음';throw 'wb';}
   for(const x of syms)if(!LVS.q[x])LVS.fail.push(x);
+}
+/* 트레이딩뷰 공개 시세(2026-12-04 사용자: 프리장이 안 받힌다 · Alpaca 가입 안 함): 키 · 가입 없이 브라우저에서 바로 받히고 한 번에 모든 기호를 받는다.
+   로그인하지 않으면 15분 늦은 값이다(update_mode delayed_streaming_900). 공식 API가 아니라 트레이딩뷰 스크리너 화면이 쓰는 주소라 막힐 수 있다.
+   본문은 text/plain으로 보낸다 — application/json이면 브라우저가 먼저 묻는 요청(사전 요청)을 보내는데, 그 답에 content-type이 허락돼 있지 않다.
+   거래소 접두사(AMEX: · NASDAQ: …)를 몰라도 되게 이름으로 찾는다(2026-12-04 114기호가 모두 하나씩 찾힘).
+   premarket_time = 오늘 프리장이 열린 시각(뉴욕 4:00) — 오늘 것이 아니면 쓰지 않는다. close = 마지막 정규장 종가.
+   가격 시각은 '지금 − 15분'으로 둔다 — last-price-update-time은 프리장 가격이 바뀌어도 그대로라(2026-12-04 시험: 가격 · 거래량은 바뀌는데 25분째 10:28) 쓸 수 없다 */
+const TV_URL='https://scanner.tradingview.com/america/scan', TV_COLS=['name','exchange','premarket_close','premarket_time','close'];
+let tvWhy='';
+function tvQuote(d){   // [이름, 거래소, 프리장 가격, 프리장 연 시각, 마지막 정규장 종가] → Finnhub 모양 {c,h,l,pc,t} — 오늘 프리장 거래가 있을 때만
+  const [,ex,c,pt,pc]=d||[], now=Date.now()/1000;
+  if(ex==='OTC'||!(c>0)||!(pc>0)||!(pt>0)||nyDay(pt)!==nyDay(now))return null;
+  return {c,h:c,l:c,pc,t:Math.max(pt,Math.floor(now-900))};
+}
+async function tvFetch(syms){   // {기호: 시세} — 오늘 프리장 거래가 있는 기호만(응답은 왔는데 하나도 없으면 빈 칸). 못 받으면 null, 이유는 tvWhy
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch(TV_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify({filter:[{left:'name',operation:'in_range',right:syms}],symbols:{query:{types:[]},tickers:[]},columns:TV_COLS,range:[0,syms.length+50]})});
+    if(!r.ok){tvWhy=`응답 ${r.status}`;return null;}
+    const j=await r.json(), Q={};
+    if(!j||!Array.isArray(j.data)){tvWhy='시세가 아닌 응답';return null;}
+    for(const x of j.data){const q=tvQuote(x.d);if(q&&syms.includes(x.d[0]))Q[x.d[0]]=q;}
+    return Q;
+  }catch(e){tvWhy=e&&e.name==='AbortError'?'응답이 12초 넘게 없음':'연결이 안 됨';return null;}
+  finally{clearTimeout(tm);}
 }
 /* 받은 시세가 쓸 만한가 — s: 마지막 확정 종가 {d 날짜, pc 종가}. 프리장(뉴욕 9:30 전)이면 오늘 고가 · 저가 없이 그 가격 하나로 */
 function lvQuote(q,s){
@@ -2202,12 +2198,13 @@ function lvRestore(){   /* 페이지를 다시 열었을 때(폰이 탭을 닫�
   if(!LVS.n){LVS=null;lvUndo();LIVE0=null;LVQ=null;lvForget();return;}
   lvDraw();
 }
+const lvLate=()=>LVS&&LVS.src==='tv'?' (15분 늦은 값)':'';   // 트레이딩뷰 값이 많을 때 — 시각이 지금보다 15분쯤 앞선 까닭
 function lvStamp(){
   const el=document.getElementById('stamp');if(!el)return;
   if(STAMP_TXT==null)STAMP_TXT=el.textContent;
   if(!LVS||!LVS.n){el.textContent=STAMP_TXT;return;}
   const lab=LVS.closed?'장 마감 · 종가 수집 전':LVS.pre?'프리장':'장중';
-  el.innerHTML=`<b class="lv1">${lab}</b> 뉴욕 ${hhmm(LVS.t,'America/New_York')} · 한국 ${hhmm(LVS.t,'Asia/Seoul')} · ${LVS.n}/${Object.keys(LIVE).length}종목`;
+  el.innerHTML=`<b class="lv1">${lab}</b> 뉴욕 ${hhmm(LVS.t,'America/New_York')} · 한국 ${hhmm(LVS.t,'Asia/Seoul')}${lvLate()} · ${LVS.n}/${Object.keys(LIVE).length}종목`;
 }
 function lvUI(){
   const w=document.getElementById('lvW'), pn=document.getElementById('lvPanel');
@@ -2222,12 +2219,9 @@ function lvUI(){
       <div class="lvk"><input id="lvKeyIn" type="password" placeholder="Finnhub API 키" autocomplete="off" spellcheck="false"><button id="lvKeySave">저장</button></div>
       <div class="lvn${LVQ.err?' err':''}">${LVQ.err||'<a href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub 무료 키 받기</a> · 키는 이 기기에만 저장됩니다'}</div>`;
     else if(LVQ&&LVQ.askA)h=`<div class="lvt"><b>프리장 가격</b><button id="lvClose">닫기</button></div>
-      <div class="lvn">Webull 공개 시세를 받지 못했습니다${LVQ.why?` <small>(${esc(LVQ.why)})</small>`:''}. 공식 API가 아니라 막혔을 수 있습니다.</div>${LVQ.srv?`
-      <div class="lvn"><a href="https://github.com/witchveronica88/screener/actions/workflows/pre.yml" target="_blank" rel="noopener">서버에서 받기 시작</a> — GitHub에서 <b>Run workflow</b>를 누르고 1~2분 뒤 장중을 다시 누르세요. 서버가 9:30까지 10분마다 받아 둡니다</div>`:''}
-      <div class="lvn">또는 Alpaca 무료 키(모의 투자 계좌)를 넣으면 그것으로 받습니다. 장이 열리면(뉴욕 9:30) 지금처럼 Finnhub로 받습니다.</div>
-      <div class="lvk"><input id="lvAkIn" type="text" placeholder="Alpaca API Key" autocomplete="off" spellcheck="false"></div>
-      <div class="lvk"><input id="lvAsIn" type="password" placeholder="Alpaca Secret Key" autocomplete="off" spellcheck="false"><button id="lvAkSave">저장</button></div>
-      <div class="lvn${LVQ.err?' err':''}">${LVQ.err||'<a href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">Alpaca 무료 가입</a> · 키는 이 기기에만 저장됩니다'}</div>`;
+      <div class="lvn">프리장 가격을 받지 못했습니다. 트레이딩뷰 · Webull 모두 공식 API가 아니라 막혔을 수 있습니다.${LVQ.why?` <small class="wr">(${esc(LVQ.why)})</small>`:''}</div>
+      <div class="lvn"><a href="https://github.com/witchveronica88/screener/actions/workflows/pre.yml" target="_blank" rel="noopener">서버에서 받기 시작</a> — GitHub에서 <b>Run workflow</b>를 누르고 1~2분 뒤 장중을 다시 누르세요. 서버가 9:30까지 10분마다 받아 둡니다</div>
+      <div class="lvn">장이 열리면(뉴욕 9:30) 지금처럼 Finnhub로 받습니다.</div>`;
     else if(LVS&&LVS.err)h=`<div class="lvn err">${LVS.err}</div>`;
     else if(LVS&&LVS.wait)h=`<div class="lvn">Finnhub 무료 키는 1분에 60번까지라 잠시 기다립니다 — 남은 ${LVS.total-LVS.done}개는 약 ${LVS.wait}초 뒤 이어 받습니다</div>`;
     else if(LVS&&!LVS.busy&&!LVS.n&&LVS.src)h=`<div class="lvn">아직 오늘 프리장 거래를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요</div>`;
@@ -2243,19 +2237,6 @@ function lvDraw(){   /* 보고 있는 화면을 다시 그린다 — 스크롤�
   if(st.view==='desk'&&DESK)renderDesk();
   lvUI();window.scrollTo(0,y);
 }
-async function apRun(ak){
-  if(!LIVE0)lvSnap();
-  const syms=lvSyms();
-  LVS={q:{},done:0,total:syms.length,busy:true,fail:[],n:0,t:0,wait:0,src:'ap'};
-  if(LVQ&&(LVQ.ask||LVQ.askA||LVQ.err))LVQ=null;
-  lvUI();
-  let bad=null;
-  try{await apFetch(syms,ak);}catch(e){bad=e==='key'?'key':'net';}
-  LVS.busy=false;
-  if(bad==='key'){LVS=null;lvUndo();LIVE0=null;lvForget();LVQ={askA:true,err:'Alpaca 키가 맞지 않습니다. 다시 넣어 주세요. <small>(실전 계좌가 아니라 모의 투자(Paper) 계좌의 키)</small>'};lvDraw();return;}
-  if(bad)LVS.err='Alpaca 시세를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요';
-  lvApply();lvDraw();
-}
 async function srvPre(){   // 서버(GitHub · 미국)가 뉴욕 4시부터 10분마다 Webull에서 받아 둔 프리장 가격 (pre.py → pre.json) — 오늘 것이고 30분 안이면
   try{
     const r=await fetch(`pre.json?_=${Date.now()}`);if(!r.ok)return null;   // 사이트 캐시(10분)를 건너뛴다
@@ -2263,24 +2244,27 @@ async function srvPre(){   // 서버(GitHub · 미국)가 뉴욕 4시부터 10�
     return t&&nyDay(t)===nyDay(now)&&now-t<1800?q:null;
   }catch(e){return null;}
 }
-async function preRun(){   // 프리장: Webull 직접 → 막히면 서버가 받아 둔 값(pre.json) → 그것도 없으면 Alpaca(키가 있으면) → 없으면 Alpaca 키 칸
+async function preRun(){   // 프리장: Webull 직접(실시간) · 트레이딩뷰(15분 늦음) · 서버가 받아 둔 값(pre.json)을 함께 받아 기호마다 가장 새 가격 — 셋 다 못 받으면 안내 칸
   if(!LIVE0)lvSnap();
   const syms=lvSyms();
   LVS={q:{},done:0,total:syms.length,busy:true,fail:[],n:0,t:0,wait:0,src:'wb'};
   if(LVQ&&(LVQ.ask||LVQ.askA||LVQ.err))LVQ=null;
   lvUI();
-  const x0=+lsGet('scr_wbx')||0, skip=Date.now()-x0<3*864e5;   // 이 기기에서 Webull 연결이 막혔던 적이 있으면 사흘 동안은 바로 서버 값으로
-  let ok=false;wbWhy='';
-  if(!skip){try{await wbFetch(syms);ok=true;lsSet('scr_wbx','');}catch(e){if(/연결이 안 됨|12초/.test(wbWhy))lsSet('scr_wbx',String(Date.now()));}}
-  if(!ok){
-    const q=await srvPre();
-    if(q){LVS.q={};LVS.fail=[];LVS.src='srv';for(const x of syms){if(q[x])LVS.q[x]=q[x];else LVS.fail.push(x);}ok=true;}
+  const x0=+lsGet('scr_wbx')||0, skip=Date.now()-x0<3*864e5;   // 이 기기에서 Webull 연결이 막혔던 적이 있으면 사흘 동안은 건너뛴다
+  wbWhy=skip?'이 기기에서 연결이 막혔던 주소라 사흘 동안 건너뜀':'';tvWhy='';
+  const wb=skip?Promise.resolve(false):wbFetch(syms).then(()=>{lsSet('scr_wbx','');return true;},
+    ()=>{if(/연결이 안 됨|12초/.test(wbWhy))lsSet('scr_wbx',String(Date.now()));return false;});
+  const [wok,tq,sq]=await Promise.all([wb,tvFetch(syms),srvPre()]);
+  const from={}, today=nyDay(Date.now()/1000);
+  for(const x in LVS.q)from[x]='wb';   // Webull이 중간에 막혀도 받은 만큼은 쓴다
+  for(const [m,k] of [[tq,'tv'],[sq,'srv']])if(m)for(const x of syms){const q=m[x], o=LVS.q[x];if(q&&q.c>0&&(!o||q.t>o.t)){LVS.q[x]=q;from[x]=k;}}
+  if(!Object.keys(LVS.q).length&&!tq&&!sq){
+    LVS=null;lvUndo();LIVE0=null;lvForget();LVQ={askA:true,why:`트레이딩뷰: ${tvWhy||'받지 못함'} · Webull: ${(wbWhy||'받지 못함').split(' — ')[0]}`};lvDraw();return;
   }
-  if(!ok){
-    const ak=apKey();
-    if(ak)return apRun(ak);
-    LVS=null;lvUndo();LIVE0=null;lvForget();LVQ={askA:true,why:wbWhy||'이 기기에서 연결이 막혔던 주소',srv:true};lvDraw();return;
-  }
+  const cnt={wb:0,srv:0,tv:0};for(const x in from)if(nyDay(LVS.q[x].t)===today)cnt[from[x]]++;
+  const best=Object.keys(cnt).reduce((a,k)=>cnt[k]>cnt[a]?k:a);   // 같으면 앞(실시간 쪽) — 'tv'면 날짜 줄에 '15분 늦은 값'
+  LVS.src=cnt[best]?best:wok?'wb':tq?'tv':'srv';
+  LVS.fail=syms.filter(x=>!LVS.q[x]);LVS.done=syms.length;
   LVS.busy=false;lvApply();lvDraw();
 }
 async function liveGo(){
@@ -2338,11 +2322,6 @@ document.querySelector('.top').addEventListener('click',async e=>{
     try{localStorage.setItem(LV_KEY,v);}catch(_){}
     LVQ=null;liveGo();
   }
-  if(e.target.closest('#lvAkSave')){
-    const a=(document.getElementById('lvAkIn').value||'').trim(), b=(document.getElementById('lvAsIn').value||'').trim();
-    if(!a||!b)return;
-    lsSet(AP_ID,a);lsSet(AP_SEC,b);LVQ=null;liveGo();
-  }
 });
 const lvOf=b=>LVQ&&LVQ.rows?LVQ.rows.find(r=>r.base===b&&r.chg!=null)||null:null;
 const lvOn=()=>!!(LVQ&&LVQ.rows&&LVQ.rows.some(r=>r.chg!=null));
@@ -2397,7 +2376,6 @@ async function liveClick(e){
     LVQ={loading:true};re();await liveGo();re();return;
   }
   if(e.target.closest('#lvDel')){try{localStorage.setItem(LV_KEY,'');}catch(_){}lvBack();return;}
-  if(e.target.closest('#lvDelA')){lsSet(AP_ID,'');lsSet(AP_SEC,'');lvBack();return;}
   if(e.target.closest('#lvGo')){
     if(!fhKey()){LVQ={ask:true};re();return;}
     LVQ={loading:true};re();await liveGo();re();
@@ -2425,17 +2403,18 @@ function secRules(){
       `과거 결과: 다음 날 시가에 샀다면 +${DESK.target}%에 15거래일 · 30거래일 안, +20%에 30거래일 안에 닿았는지. 며칠 연달아 켜지면 첫날 한 번만 셈`]))+
     blk('장중 지금 가격',ul(['맨 위 SCREENER 옆 <b>장중</b>을 누르면 SPY · QQQ · SOXX와 종목 탭의 모든 종목(기초자산 포함)의 지금 가격과 오늘 지금까지의 고가 · 저가를 받아 두 지표를 다시 셉니다',
       'Finnhub 무료 키는 1분에 60번까지라 지수 → 옐로우업다운 9종목 → 옐로우닷이 켜진 종목 → 나머지 차례로 받고, 넘으면 1분쯤 기다렸다 이어 받습니다(모두 받는 데 1~2분)',
-      '프리장(뉴욕 평일 4:00~9:30 · 한국 18:00~23:30, 서머타임 17:00~22:30)에 누르면 키 없이 <b>Webull 공개 시세</b>로 모든 기호를 몇 초 만에 받습니다 — Finnhub 무료 키는 프리장 가격을 주지 않습니다',
-      '이 기기(통신망)에서 Webull 주소가 막히면, 서버(GitHub · 미국)가 받아 사이트에 올려 둔 가격으로 보여 줍니다. 서버는 늘 돌지 않고 <b>필요한 날만</b> 켭니다 — 안내 칸의 <b>서버에서 받기 시작</b>(GitHub에서 Run workflow)을 누르면 그날 9:30까지 10분마다 받습니다(30분이 지난 값은 쓰지 않음)',
-      'Webull 공개 시세는 공식 API가 아니라 Webull 앱 · 사이트가 쓰는 주소라 언제든 막힐 수 있습니다. 막히면 <b>Alpaca 무료 키</b>(모의 투자 계좌)로 받습니다 — Alpaca 무료 시세는 IEX 거래소 한 곳의 실시간 거래라, 거기서 오늘 거래가 없는 기호는 15분 늦은 전체 거래소 시세로 한 번 더 찾습니다',
+      '프리장(뉴욕 평일 4:00~9:30 · 한국 18:00~23:30, 서머타임 17:00~22:30)에 누르면 키 · 가입 없이 모든 기호를 몇 초 만에 받습니다 — Finnhub 무료 키는 프리장 가격을 주지 않습니다',
+      '<b>트레이딩뷰</b>(15분 늦은 값) · <b>Webull</b>(실시간) 공개 시세와 서버가 받아 둔 가격을 함께 받아 기호마다 더 새 가격을 씁니다. 트레이딩뷰 값이 많으면 시각 옆에 <b>(15분 늦은 값)</b>이라고 적습니다',
+      '트레이딩뷰 · Webull 시세는 공식 API가 아니라 그 회사 사이트 · 앱이 쓰는 주소라 언제든 막힐 수 있습니다. Webull은 한국 통신망에서 막힌 적이 있어, 이 기기에서 막히면 사흘 동안은 건너뜁니다',
+      '둘 다 막히면 서버(GitHub · 미국)가 받아 사이트에 올려 둔 가격으로 보여 줍니다. 서버는 늘 돌지 않고 <b>필요한 날만</b> 켭니다 — 안내 칸의 <b>서버에서 받기 시작</b>(GitHub에서 Run workflow)을 누르면 그날 9:30까지 10분마다 받습니다(30분이 지난 값은 쓰지 않음)',
       '프리장 가격은 <b>프리장</b>이라고 적고 마지막 거래 가격 하나로 셉니다(오늘 고가 · 저가 없이). 오늘 프리장 거래가 없는 기호는 전날 종가 그대로 둡니다',
       '주가 칸(단계 · 최고가 대비 · 오늘 등락 · 그래프 끝)과 진입 신호 칸이 지금 가격으로 바뀝니다. <b>지금 가격으로 장이 끝나면</b> 어떤지 보여 주는 임시 값이고, 확정은 장 마감 뒤 종가로 다시 계산합니다',
       '켜지는 가격: 남은 시간에 오늘 고가 · 저가가 더 넓어지지 않는다고 보고, 이 값 이하로 끝나면 두 지표가 모두 바닥권에 들어가는 가장 높은 종가',
       '장이 끝난 뒤 아침 수집 전에 누르면 그날 마감 가격으로 보여 줍니다(켜지는 가격 없이 켜짐 · 꺼짐만). 확정은 아침 수집 때 합니다',
       '한 지수만 시세를 못 받으면 그 줄은 종가 그대로 두고 등락 앞에 <b>M/D 종가</b>를 붙입니다',
       '받은 장중 가격은 이 기기에 남겨 두어, 페이지를 다시 열어도(폰이 탭을 새로 불러와도) <b>종가로</b>를 누르거나 장중을 새로 누르기 전까지 그대로 보입니다. 새 종가가 들어오면(아침 수집 뒤) 지웁니다',
-      '시세는 Finnhub 무료 키(장중 · 장 마감 뒤)와 Webull 공개 시세 · Alpaca 무료 키(프리장)로 받습니다. 키는 이 기기(브라우저)에만 저장되고 시세를 받을 때 그 회사에만 보냅니다'+
-        (fhKey()?' <button class="lvdel" id="lvDel">Finnhub 키 지우기</button>':'')+(apKey()?' <button class="lvdel" id="lvDelA">Alpaca 키 지우기</button>':'')]))+
+      '시세는 Finnhub 무료 키(장중 · 장 마감 뒤)와 트레이딩뷰 · Webull 공개 시세(프리장 · 키 없음)로 받습니다. 키는 이 기기(브라우저)에만 저장되고 시세를 받을 때 그 회사에만 보냅니다'+
+        (fhKey()?' <button class="lvdel" id="lvDel">Finnhub 키 지우기</button>':'')]))+
     blk('시장 지표 <small>판정에 넣지 않음</small>',ul(['주가 단계 · 200일 평균 · VIX · VIX 선물 · 하이일드 스프레드 · 부도 걱정 급증 · 월봉 과열 꺾임 · UVIX 옐로우닷은 시장 상황을 보여 주는 값이고, 옐로우닷 판정(두 지표)에는 넣지 않습니다',
       '2026-11 백테스트: VIX로 거르거나 반등을 기다려도 과거 결과가 나아지지 않았습니다']))+
     blk('가격 · 검증',ul(['가격 출처: 야후 파이낸스 정규장 일봉, <b>현재 분할·병합 보정 기준</b> <small>(다른 곳과 몇 센트 다를 수 있음)</small>',
@@ -3167,7 +3146,7 @@ function metaLines(){
     `옐로우닷은 ${DESK.cards.map(c=>c.base).join(' · ')}로 판정하고, 과거 결과는 ${DESK.cards.map(c=>c.prod).join(' · ')}을 샀다고 보고 셈`];
 }
 document.getElementById('vDesk').onclick=async e=>{
-  if(e.target.closest('#lvGo,#lvX,#lvKeySave,#lvDel,#lvDelA')){await liveClick(e);return;}
+  if(e.target.closest('#lvGo,#lvX,#lvKeySave,#lvDel')){await liveClick(e);return;}
   const vw=e.target.closest('[data-view]');
   if(vw){navGo(()=>{st.view=vw.dataset.view;if(st.view==='scn')SCT='now';save();syncView();render();window.scrollTo(0,0);});return;}
   const t=e.target.closest('[data-dt]');
