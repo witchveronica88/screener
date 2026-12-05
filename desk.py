@@ -36,7 +36,7 @@ v3.0 (2026-11-23 사용자: 블로그 원문은 이제 중요하지 않다 — �
     (짧은 사이에 너무 많이 빠졌다는 뜻 · 예전 이름 '노란 점'). 계산은 종가 수집과 같은 market.is_dip.
   - 옐로우업다운: 옐로우닷 다음 거래일 장 마감에 1포트로 시작하는 예비 자금 운용(market.updown_past) — 종목 탭에서만 보인다.
     상황판은 2026-11-23 사용자 말대로 옐로우업다운을 쓰지 않는다('그날의 상황만 알고 싶다, 옐로우업다운 매수·매도는 빼고 옐로우닷이 떴다 정도만').
-    과거 +10%·+20% 도달률은 SPY→UPRO · QQQ→TQQQ · SOXX→SOXL 3배 상품으로 센다(2026-11-23 사용자: SPY 3배는 주가가 낮은 UPRO로 — 그전에는 SPXL,
+    과거 +10% 도달률은 SPY→UPRO · QQQ→TQQQ · SOXX→SOXL 3배 상품으로 센다(2026-11-23 사용자: SPY 3배는 주가가 낮은 UPRO로 — 그전에는 SPXL,
     도달률은 SPY 1배로 세어 세 줄의 숫자를 견줄 수 없었다).
   뺀 것: 원문(블로그) 🟢🟡 판정, 반등 신호·취소선, VIX 완화 단계, 주·월 단위 흐름, UVIX 새 최저가 사이클,
          반등 신호 성적표·기록, 지난 판정 기록.
@@ -50,7 +50,7 @@ v3.0 (2026-11-23 사용자: 블로그 원문은 이제 중요하지 않다 — �
   desk_log.json은 v2.x 원문 판정을 화면에 보인 그대로 남긴 기록(2026-11-23까지)이다. 더 쓰지 않고 고치지도 않는다.
 """
 import urllib.request, csv, io, json, time, datetime, sys
-from market import (UA, fetch, drop_glitch, sma, indicators, is_dip, dip_past, any_past, dip_targets, TARGET, TARGET2, DIP_DAYS, DIP_FAST)
+from market import (UA, fetch, drop_glitch, sma, indicators, is_dip, dip_past, any_past, dip_targets, TARGET, DIP_DAYS, DIP_FAST)
 
 RULE = '옐로우닷 v3.1'
 PAIRS = [('UPRO', 'SPY'), ('TQQQ', 'QQQ'), ('SOXL', 'SOXX')]   # (과거 결과를 셀 3배 상품, 기준자산) — 화면 순서
@@ -343,7 +343,7 @@ UVIX_DAYS = 60    # UVIX 옐로우닷 뒤 SPY·QQQ·SOXX를 견주는 기간 —
 def uvix_dip(U, bars, days=UVIX_DAYS):
     """UVIX 옐로우닷 — 참고용(사용자 요청, 2026-11). UVIX의 두 지표가 모두 바닥권인 날 = 불안이 급하게 가라앉아
        시장이 아주 조용해진 날. 주식 옐로우닷과 뜻이 반대이고 UVIX는 오래 들고 있으면 녹아내리므로 판정에는 쓰지 않는다.
-       ① UVIX를 다음 날 샀다면 옐로우닷 과거 결과와 같은 기간(DIP_DAYS) 안 +10%·+20% — 아무 날 샀을 때와 함께
+       ① UVIX를 다음 날 샀다면 옐로우닷 과거 결과와 같은 기간(DIP_DAYS) 안 +10% — 아무 날 샀을 때와 함께
        ② 그 뒤 60거래일 SPY·QQQ·SOXX(종가 기준 평균 등락 · 오른 비율 · -10% 넘게 빠진 비율) — 같은 기간 아무 날과 함께"""
     if len(U) < 60:
         return None
@@ -353,12 +353,12 @@ def uvix_dip(U, bars, days=UVIX_DAYS):
         run += 1
     li = next((i for i in range(last, 0, -1) if is_dip(I, i)), None)
     starts = [i for i in range(1, len(U)) if is_dip(I, i) and not is_dip(I, i - 1)]
-    h1 = h2 = n = 0
+    h1 = n = 0
     for i in range(len(U) - DIP_DAYS - 1):
         e = U[i + 1]['o']; hi = max(U[j]['h'] for j in range(i + 1, i + DIP_DAYS + 1))
-        n += 1; h1 += hi >= e * (1 + TARGET / 100); h2 += hi >= e * (1 + TARGET2 / 100)
+        n += 1; h1 += hi >= e * (1 + TARGET / 100)
     out = {'on': on, 'run': run, 'past': dip_past(U, I, U), 'from': U[0]['d'],
-           'any': {'hit': round(h1 / n * 100), 'hit20': round(h2 / n * 100), 'n': n} if n else None,
+           'any': {'hit': round(h1 / n * 100), 'n': n} if n else None,
            'drop': round((U[-1]['c'] / max(b['c'] for b in U) - 1) * 100, 2), 'stocks': []}   # -99.95를 -100으로 반올림하지 않게
     if li is not None:
         out['last'] = {'date': U[li]['d'], 'age': last - li}

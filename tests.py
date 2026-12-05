@@ -206,27 +206,26 @@ class DipTargets(unittest.TestCase):
         self.assertFalse(t[0]['open'])
 
 
-class DipPast20(unittest.TestCase):
-    """과거 결과의 +20%: 닿은 비율·걸린 날. 기간이 안 끝났고 아직 못 닿은 건은 +20% 비율에서 뺀다"""
+class DipPastHit(unittest.TestCase):
+    """과거 결과: +10%에 닿은 날(걸린 날은 옐로우닷 날부터 센 거래일) · 닿기 전 가장 깊은 하락.
+       기간이 안 끝났어도 이미 닿았으면 센다. +20%는 2026-12-05에 뺐다"""
     I = ind([50, 50, 10] + [50] * 7, [0, 0, -150] + [0] * 7, [50, 50, 20] + [50] * 7)
 
-    def test_both_targets(self):
-        P = bars([10, 10, 10, 10, 10.5, 11.2, 12.2, 12, 12, 12], spread=0.1)   # 산 값 10 → 5번 +10%, 6번 +20%
+    def test_hit_day(self):
+        P = bars([10, 10, 10, 10, 10.5, 11.2, 12.2, 12, 12, 12], spread=0.1)   # 산 값 10 → 5번 고가 11.3 ≥ 11
         p = market.dip_past(bars([100] * 10), self.I, P)
-        self.assertEqual((p['hit'], p['medD'], p['hit20'], p['medD20'], p['n20']), (100, 3, 100, 4, 1))   # 옐로우닷 날부터 센 거래일
+        self.assertEqual((p['n'], p['hit'], p['medD']), (1, 100, 3))
+        self.assertNotIn('hit20', p)
 
-    def test_pending_second_target_left_out(self):
-        P = bars([10, 10, 10, 10, 10.5, 11.2, 11.2, 11, 11, 11], spread=0.1)   # +10%만 닿았고 기간은 진행 중
+    def test_pending_hit_counts(self):
+        P = bars([10, 10, 10, 10, 10.5, 11.2, 11.2, 11, 11, 11], spread=0.1)   # 30일은 안 끝났지만 이미 닿음
         p = market.dip_past(bars([100] * 10), self.I, P)
-        self.assertEqual((p['hit'], p['hit20'], p['n20']), (100, None, 0))
+        self.assertEqual((p['n'], p['hit']), (1, 100))
 
-    def test_real_data_invariant(self):
-        with open('test_data.json', encoding='utf-8') as f:
-            fx = json.load(f)
-        B = [{'d': d, 'o': c, 'h': h, 'l': l, 'c': c} for d, h, l, c in fx['SOXX']]
-        p = market.dip_past(B, market.indicators(B), B)
-        self.assertLessEqual(p['hit20'], p['hit'])
-        self.assertLessEqual(p['n20'], p['n'])
+    def test_mae_until_hit(self):
+        P = bars([10, 10, 10, 10, 9.0, 11.2, 5.0, 11, 11, 11], spread=0.1)    # 닿기 전 저가 8.9(−11%), 닿은 뒤 5.0은 세지 않음
+        p = market.dip_past(bars([100] * 10), self.I, P)
+        self.assertEqual(p['maeMax'], -11.0)
 
 
 class DipPastFast(unittest.TestCase):
@@ -316,7 +315,7 @@ class UvixDip(unittest.TestCase):
         r = x['stocks'][0]
         self.assertLessEqual(r['dip']['n'], x['past']['n'] + 1)
         self.assertGreater(r['all']['n'], r['dip']['n'])
-        self.assertTrue(0 <= x['any']['hit20'] <= x['any']['hit'] <= 100)
+        self.assertTrue(0 <= x['any']['hit'] <= 100)
 
 
 class UpToDate(unittest.TestCase):
