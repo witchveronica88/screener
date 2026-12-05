@@ -113,6 +113,28 @@ class Recovery(unittest.TestCase):
         self.assertEqual((r['v'], r['dd'], r['by']), ('회복', -10.0, 'IWM'))
         self.assertIsNone(market.recovery([]))
 
+    def test_underwater(self):
+        # 회복 기간 — 2010년 뒤 고점을 되찾는 데 걸린 가장 긴 거래일 (2026-12-05 원칙 검토 · 스위치 기준)
+        B = bars([100.0] * 10 + [80.0] * 40 + [101.0] + [90.0] * 20 + [102.0])
+        u = market.underwater_since(B, since='0000')
+        self.assertEqual(u['uw'], 40)                                   # 마지막 100(10번째 날) 뒤 40거래일 동안 아래 · 다음 날 101
+        self.assertEqual((u['uwFrom'], u['uwTo']), (B[9]['d'], B[50]['d']))
+        u = market.underwater_since(bars([100.0, 90.0, 95.0] + [80.0] * 30), since='0000')
+        self.assertEqual((u['uw'], u['uwTo']), (32, None))             # 아직 못 되찾은 것도 넣는다
+        self.assertEqual(market.underwater_since(bars([1.0, 2.0, 3.0]), since='0000')['uw'], 0)
+        # since 앞 고점은 보지 않는다 — 2010년 앞 고점(200)은 세지 않고 2010년 첫날부터 센다
+        B = [{'d': '2009-12-31', 'o': 200, 'h': 200, 'l': 200, 'c': 200.0, 'a': 200.0, 'v': 1},
+             {'d': '2010-01-04', 'o': 100, 'h': 100, 'l': 100, 'c': 100.0, 'a': 100.0, 'v': 1},
+             {'d': '2010-01-05', 'o': 99, 'h': 99, 'l': 99, 'c': 99.0, 'a': 99.0, 'v': 1},
+             {'d': '2010-01-06', 'o': 101, 'h': 101, 'l': 101, 'c': 101.0, 'a': 101.0, 'v': 1}]
+        u = market.underwater_since(B)
+        self.assertEqual((u['uw'], u['uwFrom'], u['uwTo']), (1, '2010-01-04', '2010-01-06'))
+        # recovery에 붙는다 — 3년치가 안 되면 넣지 않는다(모름)
+        r = market.recovery(bars([100.0] * 760 + [70.0] * 700))
+        self.assertEqual((r['uw'], r['uwTo']), (700, None))
+        self.assertGreater(r['uw'], market.REC_SLOW)
+        self.assertNotIn('uw', market.recovery(bars([100.0] * 100 + [95])))
+
 
 class FillLast(unittest.TestCase):
     """야후 일봉이 아직 안 올라왔을 때 시세 요약(meta)으로 마지막 하루만 채운다"""
@@ -294,12 +316,25 @@ class UpDown(unittest.TestCase):
         self.assertTrue(y['done']); self.assertEqual(y['peak'], 10)
         self.assertGreater(y['ret'], 3)                                               # 평단 +5% − 비용
 
+    def test_long_cycle_counted_to_end(self):
+        # 돈이 바닥난 뒤 300거래일 넘게 제자리여도 끊지 않고 끝날 때까지 센다 (2026-12-05 — 전에는 250거래일째 종가로 평가)
+        c = [10, 10]
+        for _ in range(9):
+            c.append(round(c[-1] * 0.93, 4))
+        c += [c[-1]] * 300
+        x = market.updown_cycle(self.P(c), 1)
+        self.assertIn('run', x)                                                       # 아직 도는 중 — 손실로 확정하지 않음
+        y = market.updown_cycle(self.P(c + [round(x['run']['sell'] * 1.001, 4)]), 1)
+        self.assertTrue(y['done']); self.assertGreater(y['days'], 300); self.assertGreater(y['ret'], 3)
+
     def test_skip_overlap_and_pending(self):
         with open('test_data.json', encoding='utf-8') as f:
             fx = json.load(f)
         B = [{'d': d, 'o': c, 'h': h, 'l': l, 'c': c} for d, h, l, c in fx['SOXX']]
         u = market.updown_past(B, market.indicators(B), B)
         self.assertTrue(0 <= u['win'] <= 100 and 1 <= u['used'] <= market.UD_POTS)
+        self.assertGreaterEqual(u['long'], u['days'])                                 # 가장 오래 걸린 사이클 ≥ 보통 걸린 날
+        self.assertRegex(u['longFrom'], r'^\d{4}-\d{2}-\d{2}$')
         starts = sum(1 for i in range(len(B)) if market.is_dip(market.indicators(B), i))
         self.assertLessEqual(u['n'], starts)
 

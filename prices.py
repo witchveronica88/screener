@@ -268,16 +268,18 @@ def main():
         prod = adj[tk][ds[-1]] / adj[tk][ds[0]] - 1
         data[tk]['ref'] = {'t': ref, 'lev': lev, 'base': round(base * 100, 1), 'prod': round(prod * 100, 1),
                            'gap': round((prod - lev * base) * 100, 1), 'n': len(ds) - 1}
-    # 회복 여부 — ETF는 기초자산 고점 대비(레버리지 상품은 가치가 깎여 자기 고점으로는 거의 못 돌아간다).
-    # 기초자산이 없는 ETF는 자기 가격으로 본다. 개별주는 화면에서 자기 가격으로 판정한다
-    for tk in BASE:
-        if tk not in data:
+    # 회복 여부 · 회복 기간 — ETF는 기초자산 고점 대비(레버리지 상품은 가치가 깎여 자기 고점으로는 거의 못 돌아간다).
+    # 기초자산이 없는 ETF와 직접 넣은 종목(개별주 등)은 자기 가격으로 본다.
+    # 스위치법 '들어가기 전 확인'은 회복 기간(2010년 뒤 고점을 되찾는 데 가장 오래 걸린 거래일)을 쓴다 (2026-12-05 원칙 검토)
+    for tk in TICKERS:
+        if tk not in data or tk not in hist:
             continue
         ref = REF.get(tk, (None,))[0]
         data[tk]['rec'] = market.recovery(refH.get(ref), ref) if ref and refH.get(ref) else market.recovery(hist[tk])
     print('옐로우닷 켜짐:', ' '.join(t for t in data if (data[t].get('dip') or {}).get('on')) or '없음')
     print('기초자산 대비:', ' '.join(f"{t} {data[t]['ref']['gap']:+}%p" for t in data if 'ref' in data[t]))
-    print('회복 여부:', ' '.join(f"{t} {data[t]['rec']['v']}" for t in BASE if data.get(t, {}).get('rec')))
+    print('회복 기간:', ' '.join(f"{t} {data[t]['rec']['uw'] / 252:.1f}년" if 'uw' in data[t]['rec'] else f"{t} 모름"
+                              for t in TICKERS if data.get(t, {}).get('rec')))
 
     fresh = len(data)
     if fresh < len(TICKERS) / 2:

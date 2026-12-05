@@ -23,7 +23,6 @@ UD_D = 0.05               # 매수 LOC: LP × (1 − UD_D − 보유 포트 × U
 UD_U = 0.10               # 매도 LOC: LP × (1 + UD_U − 보유 포트 × UD_STEP)   원래 규칙은 0.02
 UD_STEP = 0.002
 UD_COST = 0.001           # 매매마다 비용 0.1%
-UD_MAXD = 250             # 이 거래일 안에 안 끝나면 그날 종가로 평가(못 끝남)
 UD_EVEN = 0.05            # 돈이 바닥나면(소진) 더 사지도 나눠 팔지도 않고, 종가가 평단 × (1 + UD_EVEN) 이상인 날 전부 판다
                           # (2026-11-23 사용자 결정 · 전에는 기준가를 날마다 전날 종가로 바꿔 +8%쯤 오른 날만 1/n 매도 — 긴 하락장에서 몇 년씩 묶였다)
 
@@ -462,14 +461,16 @@ def updown_cycle(P, s):
        매일 장 마감 LOC: 매수 LP×(1−D−n×STEP), 매도 LP×(1+U−n×STEP), 매도 수량 = 보유 ÷ n. LP = 마지막 체결가(종가).
        금액 소진(포트를 다 쓰거나 남은 돈이 한 포트에 못 미침): 그날부터 더 사지도 나눠 팔지도 않고,
        종가가 평단(가진 주식에 쓴 돈 ÷ 주식 수, 비용 포함) × (1 + UD_EVEN) 이상인 날 장 마감에 전부 판다.
-       반환: 끝났거나 UD_MAXD가 지났으면 결과, 자료가 끝날 때까지 도는 중이면 'run'에 지금 상태. 시작 못 하면 None"""
+       끝날 때까지 센다 — 규칙에 정리하는 날이 없어서다(2026-12-05 사용자 결정 · 전에는 250거래일째 종가로 평가해
+       UPRO '최악 −10.6%'처럼 실제로는 일어나지 않은 손실을 보였다 — 그 사이클은 341거래일 만에 +1.1%로 끝났다).
+       반환: 끝났으면 결과, 자료가 끝날 때까지 도는 중이면 'run'에 지금 상태. 시작 못 하면 None"""
     if s < 1 or s >= len(P) or P[s]['c'] > P[s - 1]['c'] * 1.1:
         return None
     N, D, U, st, cost = UD_POTS, UD_D, UD_U, UD_STEP, UD_COST
     pot = 1.0 / N
     cash = 1.0 - pot; sh = pot * (1 - cost) / P[s]['c']; basis = pot; n = 1; LP = P[s]['c']; low = 1.0; peak = 1
     hold = False                                       # 돈이 바닥난 뒤 — 평단 +UD_EVEN까지 기다림
-    end = min(s + UD_MAXD, len(P))
+    end = len(P)
 
     def sell(q, c):
         nonlocal sh, cash, basis
@@ -487,16 +488,14 @@ def updown_cycle(P, s):
         peak = max(peak, n); low = min(low, cash + sh * c)
         if n == 0:
             return {'ret': (cash - 1) * 100, 'end': j, 'days': j - s, 'low': (low - 1) * 100, 'peak': peak, 'done': True}
-    j = end - 1
+    j = end - 1                                        # 아직 도는 중 — 다음 거래일에 걸 LOC
     eq = cash + sh * P[j]['c'] * (1 - cost)
-    if s + UD_MAXD > len(P):                           # 아직 도는 중 — 다음 거래일에 걸 LOC
-        out = hold or n >= N or cash < pot * 0.999
-        avg = basis / sh
-        return {'run': {'since': P[s]['d'], 'n': n, 'out': out, 'ret': round((eq - 1) * 100, 1),
-                        'buy': None if out else round(LP * (1 - D - n * st), 2),
-                        'sell': round(avg * (1 + UD_EVEN), 2) if out else round(LP * (1 + U - n * st), 2),
-                        'avg': round(avg, 2)}, 'end': j}
-    return {'ret': (eq - 1) * 100, 'end': j, 'days': UD_MAXD, 'low': (low - 1) * 100, 'peak': peak, 'done': False}
+    out = hold or n >= N or cash < pot * 0.999
+    avg = basis / sh
+    return {'run': {'since': P[s]['d'], 'n': n, 'out': out, 'ret': round((eq - 1) * 100, 1),
+                    'buy': None if out else round(LP * (1 - D - n * st), 2),
+                    'sell': round(avg * (1 + UD_EVEN), 2) if out else round(LP * (1 + U - n * st), 2),
+                    'avg': round(avg, 2)}, 'end': j}
 
 
 def updown_past(B, I, P):
@@ -524,6 +523,7 @@ def updown_past(B, I, P):
     if not rows:
         return {'n': 0, 'now': now} if now else None
     ret = [x['ret'] for x in rows]
+    lg = max(rows, key=lambda x: x['days'])           # 가장 오래 걸린 사이클 — 돈이 묶이는 기간
     return {'n': len(rows), 'from': P[0]['d'], 'D': UD_D, 'U': UD_U, 'pots': UD_POTS,
             'mean': round(statistics.fmean(ret), 1), 'med': round(statistics.median(ret), 1),
             'win': round(sum(r > 0 for r in ret) / len(ret) * 100), 'worst': round(min(ret), 1),
@@ -531,16 +531,37 @@ def updown_past(B, I, P):
             'used': round(statistics.fmean(x['peak'] for x in rows), 1),
             'full': round(sum(x['peak'] >= UD_POTS for x in rows) / len(rows) * 100),
             'low': round(min(x['low'] for x in rows), 1),
-            'undone': sum(not x['done'] for x in rows), 'now': now}
+            'long': lg['days'], 'longFrom': P[lg['end'] - lg['days']]['d'], 'now': now}
 
 
-# ───────────── 회복 여부 ─────────────
-REC_MIN_BARS = 750        # 3년치가 안 되면 '이력부족'
+# ───────────── 회복 여부 · 회복 기간 ─────────────
+REC_MIN_BARS = 750        # 3년치가 안 되면 '이력부족' — 회복 기간도 모름으로 둔다
+REC_SINCE = '2010-01-01'  # 회복 기간은 2010년 뒤만 센다(스위치법 백테스트 swbt.py · 2026-12-05 원칙 검토와 같은 셈)
+REC_SLOW = 630            # 2.5년(거래일) — 고점을 되찾는 데 이보다 오래 걸린 적이 있으면 스위치 기준 '회복 느림'
+
+
+def underwater_since(B, since=REC_SINCE):
+    """since 뒤 고점(종가)을 되찾는 데 걸린 가장 긴 기간 — 지금 진행 중인 것도 넣는다.
+       반환 {'uw': 거래일, 'uwFrom': 그 고점 날, 'uwTo': 되찾은 날(아직이면 None)} · 자료가 없으면 None"""
+    c = [(b['d'], b['c']) for b in B if b['d'] >= since]
+    if not c:
+        return None
+    pk = c[0][1]; pi = 0; best = 0; bi = 0; bj = 0
+    for i, (d, v) in enumerate(c):
+        if v >= pk:
+            pk = v; pi = i
+        if i - pi > best:
+            best = i - pi; bi = pi; bj = i
+    to = c[bj + 1][0] if best and bj + 1 < len(c) else None
+    return {'uw': best, 'uwFrom': c[bi][0], 'uwTo': to}
 
 
 def recovery(B, by=None):
     """역대 고점 대비 지금 위치로 회복 여부를 정한다. −10% 이내 회복, −40% 이내 부분회복, 그 아래 미회복.
-       레버리지 ETF는 가치가 깎여 자기 고점으로는 거의 못 돌아가므로 기초자산 일봉(B)으로 판정한다"""
+       레버리지 ETF는 가치가 깎여 자기 고점으로는 거의 못 돌아가므로 기초자산 일봉(B)으로 판정한다.
+       회복 기간(uw · 2010년 뒤 고점을 되찾는 데 가장 오래 걸린 거래일)도 같이 — 스위치법 '들어가기 전 확인'은
+       회복 여부 대신 이것을 본다(2026-12-05 원칙 검토: 같은 분기 종목끼리 견주면 2.5년 이하 쪽이 2년 손익
+       +$2,242 · 손해 본 비율 −24%p, 회복 여부는 차이 없음). 3년치가 안 되면 넣지 않는다(모름)"""
     if not B:
         return None
     c = [b['c'] for b in B]
@@ -548,6 +569,10 @@ def recovery(B, by=None):
     v = ('이력부족' if len(c) < REC_MIN_BARS else
          '회복' if dd >= -10 else '부분회복' if dd >= -40 else '미회복')
     r = {'v': v, 'dd': round(dd, 1), 'bars': len(c)}
+    if len(c) >= REC_MIN_BARS:
+        u = underwater_since(B)
+        if u:
+            r.update(u)
     if by:
         r['by'] = by
     return r
