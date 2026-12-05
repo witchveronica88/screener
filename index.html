@@ -55,6 +55,7 @@ input,select,button{font-family:inherit}
 .top .lvpanel{margin:10px 0 0}
 .top .lvpanel>.lvn:first-child{margin-top:0}
 .stamp b.lv1{color:var(--warn);font-weight:600}
+.stamp b.fr{color:var(--up);font-weight:600}.stamp b.fr.wait{color:var(--warn)}   /* 날짜 줄의 '최신' · '… 수집 전' */
 .stale{font-size:var(--fs-s);color:var(--warn);margin-top:3px;line-height:var(--lh)}
 .dstale{font-size:var(--fs-s);color:var(--warn);background:var(--s1);border:1px solid var(--warn);border-radius:9px;
         padding:8px 11px;margin:0 0 10px;line-height:var(--lh)}
@@ -2022,15 +2023,62 @@ function lvThresh(s,H,L){   // 지금까지의 고가 H·저가 L에서 이 값 
 const nyDay=t=>new Date(t*1000).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const hhmm=(t,z)=>new Date(t*1000).toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hour12:false});
 const nyHour=t=>+new Date(t*1000).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',hour12:false});
-function wdAfter(a,b){   // a 뒤 b까지 평일 수
-  let n=0; const d=new Date(a+'T12:00:00Z'), e=new Date(b+'T12:00:00Z');
-  while(d<e){d.setUTCDate(d.getUTCDate()+1); const w=d.getUTCDay(); if(w&&w<6)n++;}
+/* 미국 장(NYSE) 쉬는 날 · 일찍(뉴욕 13:00) 닫는 날 — NYSE 공식 발표(2025-12-23 · 2026~2028년). 2029년부터는 목록을 늘려야 한다(없는 해는 주말만 뺀다) */
+const NY_OFF={'2026-01-01':'새해 첫날','2026-01-19':'마틴 루서 킹 데이','2026-02-16':'대통령의 날','2026-04-03':'성금요일','2026-05-25':'메모리얼 데이',
+  '2026-06-19':'준틴스','2026-07-03':'독립기념일 대체 휴일','2026-09-07':'노동절','2026-11-26':'추수감사절','2026-12-25':'크리스마스',
+  '2027-01-01':'새해 첫날','2027-01-18':'마틴 루서 킹 데이','2027-02-15':'대통령의 날','2027-03-26':'성금요일','2027-05-31':'메모리얼 데이',
+  '2027-06-18':'준틴스 대체 휴일','2027-07-05':'독립기념일 대체 휴일','2027-09-06':'노동절','2027-11-25':'추수감사절','2027-12-24':'크리스마스 대체 휴일',
+  '2028-01-17':'마틴 루서 킹 데이','2028-02-21':'대통령의 날','2028-04-14':'성금요일','2028-05-29':'메모리얼 데이','2028-06-19':'준틴스',
+  '2028-07-04':'독립기념일','2028-09-04':'노동절','2028-11-23':'추수감사절','2028-12-25':'크리스마스'};
+const NY_HALF={'2026-11-27':1,'2026-12-24':1,'2027-11-26':1,'2028-07-03':1,'2028-11-24':1}, NY_KNOWN='2028';   // 이 해까지 휴장일을 안다
+const dAdd=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+const isTD=d=>{const w=new Date(d+'T12:00:00Z').getUTCDay();return w>0&&w<6&&!NY_OFF[d];};   // 미국 거래일인가 (뉴욕 날짜)
+const closeHM=d=>NY_HALF[d]?1300:1600;   // 그날 정규장이 닫는 뉴욕 시각
+function wdAfter(a,b){   // a 뒤 b까지(b 포함) 미국 거래일 수 — 주말 · 휴장일 뺌
+  let n=0;for(let d=a;d<b;){d=dAdd(d,1);if(isTD(d))n++;}
   return n;
 }
+const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+function nyNow(t){   // 뉴욕 날짜 · 시각(HHMM) — t(초)가 없으면 지금
+  const o={};for(const p of NYF.formatToParts(new Date((t==null?Date.now()/1000:t)*1000)))o[p.type]=p.value;
+  return {d:`${o.year}-${o.month}-${o.day}`,hm:(+o.hour%24)*100+ +o.minute};
+}
+function nyAt(d,hm){   // 뉴욕 그 날 그 시각(HHMM)이 실제로 언제인가(초) — 서머타임이면 UTC−4, 아니면 −5
+  const [y,m,dd]=d.split('-').map(Number), u=Date.UTC(y,m-1,dd,Math.floor(hm/100),hm%100)/1000;
+  for(const h of [4,5]){const x=nyNow(u+h*3600);if(x.d===d&&x.hm===hm)return u+h*3600;}
+  return u+5*3600;
+}
+function lastSess(){   // 정규장이 끝난 가장 최근 미국 거래일
+  const n=nyNow();let d=n.d;
+  if(!(isTD(d)&&n.hm>=closeHM(d)))do d=dAdd(d,-1);while(!isTD(d));
+  return d;
+}
+const nextTD=d=>{do d=dAdd(d,1);while(!isTD(d));return d;};
+const WK='일월화수목금토';
+const usDay=d=>{const [,m,dd]=d.split('-').map(Number);return `${m}/${dd}(${WK[new Date(d+'T12:00:00Z').getUTCDay()]})`;};   // 미국 날짜 '12/4(금)'
+const KSF=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',weekday:'short'});
+function kst(t,noDay){   // 한국 시각 '12/5(토) 06:00' (noDay면 '06:00')
+  const o={};for(const p of KSF.formatToParts(new Date(t*1000)))o[p.type]=p.value;
+  const hm=`${String(+o.hour%24).padStart(2,'0')}:${o.minute}`;
+  return noDay?hm:`${o.month}/${o.day}(${WK['SunMonTueWedThuFriSat'.indexOf(o.weekday)/3]}) ${hm}`;
+}
 const nyHM=t=>{const [h,m]=new Date(t*1000).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hour12:false}).split(':').map(Number);return h*100+m;};
-function nyPre(){   // 지금이 뉴욕 평일 프리장(4:00~9:30)인가
-  const n=Date.now()/1000, hm=nyHM(n), wd=new Date(n*1000).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'});
-  return wd!=='Sat'&&wd!=='Sun'&&hm>=400&&hm<930;
+function nyPre(){const n=nyNow();return isTD(n.d)&&n.hm>=400&&n.hm<930;}   // 지금이 미국 거래일 프리장(뉴욕 4:00~9:30)인가
+/* 지금 미국 장 — pre 프리장 · open 정규장 · after 장이 끝났고 그 종가를 아직 못 받음(누르면 마감 가격) · shut 닫힘(새로 받을 가격 없음)
+   (2026-12-05 사용자: 장이 끝났는데도 장중이 돈다 — 주말 · 휴장일 · 종가가 들어온 뒤 · 새벽에는 받지 않고 바로 알린다) */
+function mktNow(){
+  const n=nyNow(), td=isTD(n.d);
+  if(td&&n.hm>=400&&n.hm<930)return {k:'pre',n};
+  if(td&&n.hm>=930&&n.hm<closeHM(n.d))return {k:'open',n};
+  return {k:!LASTD||LASTD<lastSess()?'after':'shut',n};
+}
+function shutMsg(n){   // 장 닫힘 안내 — 왜 닫혔나 · 가장 새 종가 · 다음 프리장 · 정규장(한국 시각)
+  const td=isTD(n.d), nx=td&&n.hm<400?n.d:nextTD(n.d), last=`미국 ${usDay(LASTD)} 종가가 가장 새 값입니다.`;
+  const why=NY_OFF[n.d]?`미국 ${usDay(n.d)}은 휴장일(${NY_OFF[n.d]})입니다. ${last}`
+    :!td?`주말이라 미국 장이 쉽니다. ${last}`
+    :n.hm<400?`아직 프리장 전입니다. ${last}`
+    :`미국 ${usDay(n.d)} 정규장은 한국 ${kst(nyAt(n.d,closeHM(n.d)))}에 끝났고, 그 종가가 이미 들어와 있습니다.${n.hm<2000?' 애프터장 가격은 받지 않습니다.':''}`;
+  return {why,next:`다음 프리장 한국 ${kst(nyAt(nx,400))} · 정규장 ${kst(nyAt(nx,930),1)}`};
 }
 /* 프리장 먼저 — Webull 공개 시세(2026-11-25 사용자: 프리장 받아올 방법): 키 없이 브라우저에서 바로 받히고(CORS) 50개씩 한 번에, 프리장 실시간 가격(pPrice).
    공식 API가 아니라 Webull 앱 · 사이트가 쓰는 주소라 막힐 수 있다(2026-11-25 사용자 폰 · 한국 통신망에서 '연결이 안 됨') — 그래도 트레이딩뷰 · 서버 값을 함께 받는다.
@@ -2113,7 +2161,7 @@ function lvQuote(q,s){
   if(d<=s.d)return {msg:'새 장중 가격이 없습니다. 마지막 종가는 이미 반영돼 있고, 장이 열리면 다시 눌러 주세요',old:true,c:q.c,t:q.t};
   if(wdAfter(s.d,d)>1)return {msg:'하루 넘게 늦은 자료라 계산하지 못했습니다',c:q.c,t:q.t};
   if(q.pc>0&&Math.abs(q.pc/s.pc-1)>0.01)return {msg:'전날 종가가 달라 계산하지 못했습니다',c:q.c,t:q.t};
-  const hm=nyHM(q.t), pre=hm<930, done=hm>=1600;
+  const hm=nyHM(q.t), ch=closeHM(d), n=nyNow(), done=hm>=ch||n.d>d||(n.d===d&&n.hm>=ch), pre=!done&&hm<930;   /* 그날 정규장이 끝났으면 마감 가격(일찍 닫는 날은 13:00) — 마지막 거래 시각이 15:59여도 */
   return {c:q.c,t:q.t,pre,done,H:pre?q.c:Math.max(q.h||q.c,q.c),L:pre?q.c:Math.min(q.l||q.c,q.c)};
 }
 /* 옐로우닷까지 — 다음 종가(장중이면 오늘 종가)가 지금보다 몇 % 아래에서 끝나면 두 지표가 모두 바닥권에 드나.
@@ -2140,7 +2188,7 @@ function deskRow(c,q){
   return {...r,chg:(v.c/c.live.pc-1)*100,on:x.on,th:x.on?null:lvThresh(c.live,v.H,v.L),done:v.done,pre:v.pre};
 }
 /* 모든 종목 — LIVE(data.json)의 값을 장중 값으로 바꾸고, 원래 값은 LIVE0에 두었다가 '종가로'에서 되돌린다 */
-let LVS=null, LIVE0=null, STAMP_TXT=null;
+let LVS=null, LIVE0=null, STAMP_TXT=null, LVX=null;   /* LVX: 장 닫힘 안내(shutMsg) — 닫기 · 다시 받을 때 지운다 */
 const lvSleep=ms=>new Promise(r=>setTimeout(r,ms));
 function lvSnap(){
   LIVE0={};
@@ -2201,26 +2249,30 @@ function lvRestore(){   /* 페이지를 다시 열었을 때(폰이 탭을 닫�
 const lvLate=()=>LVS&&LVS.src==='tv'?' (15분 늦은 값)':'';   // 트레이딩뷰 값이 많을 때 — 시각이 지금보다 15분쯤 앞선 까닭
 function lvStamp(){
   const el=document.getElementById('stamp');if(!el)return;
-  if(STAMP_TXT==null)STAMP_TXT=el.textContent;
-  if(!LVS||!LVS.n){el.textContent=STAMP_TXT;return;}
+  if(STAMP_TXT==null)STAMP_TXT=el.innerHTML;
+  if(!LVS||!LVS.n){el.innerHTML=STAMP_TXT;return;}
   const lab=LVS.closed?'장 마감 · 종가 수집 전':LVS.pre?'프리장':'장중';
   el.innerHTML=`<b class="lv1">${lab}</b> 뉴욕 ${hhmm(LVS.t,'America/New_York')} · 한국 ${hhmm(LVS.t,'Asia/Seoul')}${lvLate()} · ${LVS.n}/${Object.keys(LIVE).length}종목`;
 }
+function lvBtn(){   /* 맨 위 버튼 — 장이 닫혀 있으면 '장 닫힘'(누르면 받지 않고 다음 여는 때를 알림), 프리장에는 '프리장' */
+  const w=document.getElementById('lvW');if(!w)return;
+  const busy=LVS&&LVS.busy, on=LVS&&LVS.n, mk=mktNow(), shut=!busy&&mk.k==='shut', lab=mk.k==='pre'?'프리장':'장중';
+  w.innerHTML=`<button class="lvtop${shut?' gray':on?' on':''}" id="lvTop">${shut?'장 닫힘':busy?`${lab} ${LVS.done}/${LVS.total}`:on?`${lab} 다시`:lab}</button>`+
+    (!busy&&(on||lvOn())?`<button class="lvtop gray" id="lvBack">종가로</button>`:'');
+}
 function lvUI(){
-  const w=document.getElementById('lvW'), pn=document.getElementById('lvPanel');
-  if(w){
-    const busy=LVS&&LVS.busy, on=LVS&&LVS.n;
-    w.innerHTML=`<button class="lvtop${on?' on':''}" id="lvTop">${busy?`장중 ${LVS.done}/${LVS.total}`:on?'장중 다시':'장중'}</button>`+
-      (!busy&&(on||lvOn())?`<button class="lvtop gray" id="lvBack">종가로</button>`:'');
-  }
+  const pn=document.getElementById('lvPanel');
+  lvBtn();
   if(pn){
     let h='';
-    if(LVQ&&LVQ.ask)h=`<div class="lvt"><b>장중 지금 가격</b><button id="lvClose">닫기</button></div>
+    if(LVX)h=`<div class="lvt"><b>미국 장 닫힘</b><button id="lvClose">닫기</button></div>
+      <div class="lvn">${LVX.why}</div><div class="lvn">${LVX.next} — 그때 누르면 가격을 받습니다</div>`;
+    else if(LVQ&&LVQ.ask)h=`<div class="lvt"><b>장중 지금 가격</b><button id="lvClose">닫기</button></div>
       <div class="lvk"><input id="lvKeyIn" type="password" placeholder="Finnhub API 키" autocomplete="off" spellcheck="false"><button id="lvKeySave">저장</button></div>
       <div class="lvn${LVQ.err?' err':''}">${LVQ.err||'<a href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub 무료 키 받기</a> · 키는 이 기기에만 저장됩니다'}</div>`;
     else if(LVQ&&LVQ.askA)h=`<div class="lvt"><b>프리장 가격</b><button id="lvClose">닫기</button></div>
       <div class="lvn">프리장 가격을 받지 못했습니다. 트레이딩뷰 · Webull 모두 공식 API가 아니라 막혔을 수 있습니다.${LVQ.why?` <small class="wr">(${esc(LVQ.why)})</small>`:''}</div>
-      <div class="lvn"><a href="https://github.com/witchveronica88/screener/actions/workflows/pre.yml" target="_blank" rel="noopener">서버에서 받기 시작</a> — GitHub에서 <b>Run workflow</b>를 누르고 1~2분 뒤 장중을 다시 누르세요. 서버가 9:30까지 10분마다 받아 둡니다</div>
+      <div class="lvn"><a href="https://github.com/witchveronica88/screener/actions/workflows/pre.yml" target="_blank" rel="noopener">서버에서 받기 시작</a> — GitHub에서 <b>Run workflow</b>를 누르고 1~2분 뒤 맨 위 버튼을 다시 누르세요. 서버가 9:30까지 10분마다 받아 둡니다</div>
       <div class="lvn">장이 열리면(뉴욕 9:30) 지금처럼 Finnhub로 받습니다.</div>`;
     else if(LVS&&LVS.err)h=`<div class="lvn err">${LVS.err}</div>`;
     else if(LVS&&LVS.wait)h=`<div class="lvn">Finnhub 무료 키는 1분에 60번까지라 잠시 기다립니다 — 남은 ${LVS.total-LVS.done}개는 약 ${LVS.wait}초 뒤 이어 받습니다</div>`;
@@ -2269,7 +2321,10 @@ async function preRun(){   // 프리장: Webull 직접(실시간) · 트레이�
 }
 async function liveGo(){
   if(LVS&&LVS.busy)return;
-  if(nyPre())return preRun();
+  const mk=mktNow();
+  if(mk.k==='shut'){LVX=shutMsg(mk.n);lvUI();return;}   // 장이 닫혀 있고 가장 새 종가가 이미 있다 — 받지 않고 바로 알림
+  LVX=null;
+  if(mk.k==='pre')return preRun();
   const key=fhKey();
   if(!key){LVQ={ask:true};lvUI();return;}
   if(!LIVE0)lvSnap();
@@ -2311,12 +2366,12 @@ async function liveGo(){
   lvApply();lvDraw();
 }
 function lvBack(){   /* 종가로 — 확정 종가 화면으로 되돌린다 */
-  lvUndo();LIVE0=null;LVS=null;LVQ=null;lvForget();lvDraw();
+  lvUndo();LIVE0=null;LVS=null;LVQ=null;LVX=null;lvForget();lvDraw();
 }
 document.querySelector('.top').addEventListener('click',async e=>{
   if(e.target.closest('#lvTop')){liveGo();return;}
   if(e.target.closest('#lvBack')){if(!(LVS&&LVS.busy))lvBack();return;}
-  if(e.target.closest('#lvClose')){LVQ=null;lvUI();return;}
+  if(e.target.closest('#lvClose')){if(LVX)LVX=null;else LVQ=null;lvUI();return;}
   if(e.target.closest('#lvKeySave')){
     const v=(document.getElementById('lvKeyIn').value||'').trim();if(!v)return;
     try{localStorage.setItem(LV_KEY,v);}catch(_){}
@@ -2401,9 +2456,14 @@ function secRules(){
       '바닥권: %K 20 이하 · RSI 30 이하가 모두 맞는 날',
       '<small>2026-11-24부터 CCI(−100 이하)를 뺐습니다 — 켜진 날이 거의 같았고 과거 결과도 그대로였습니다</small>',
       `과거 결과: 다음 날 시가에 샀다면 +${DESK.target}%에 15거래일 · 30거래일 안, +20%에 30거래일 안에 닿았는지. 며칠 연달아 켜지면 첫날 한 번만 셈`]))+
+    blk('맨 위 날짜 줄',ul(['<b>미국 날짜</b>(요일)의 정규장 종가입니다. 미국 장은 한국 시각으로 다음 날 아침 6시(서머타임 5시)에 끝나서, 한국 날짜보다 하루 앞입니다 — 화면에 나오는 종가 날짜(M/D 종가)도 모두 미국 날짜',
+      '<b>최신</b>: 정규장이 끝난 가장 최근 미국 거래일의 종가까지 들어와 있음. 장이 끝났는데 아직 못 받았으면 <b>미국 M/D 종가는 수집 전</b>(보통 끝나고 20분쯤 뒤 들어옴)',
+      '<b>한국 … 마감</b>: 그 종가의 장이 끝난 한국 시각',
+      '미국 휴장일 · 일찍(뉴욕 13:00) 닫는 날은 NYSE 발표(2026~2028년)대로 셉니다']))+
     blk('장중 지금 가격',ul(['맨 위 SCREENER 옆 <b>장중</b>을 누르면 SPY · QQQ · SOXX와 종목 탭의 모든 종목(기초자산 포함)의 지금 가격과 오늘 지금까지의 고가 · 저가를 받아 두 지표를 다시 셉니다',
+      '미국 장이 닫혀 있고(주말 · 휴장일 · 새벽 · 장이 끝나고 종가가 들어온 뒤) 받을 새 가격이 없으면 버튼이 <b>장 닫힘</b>으로 바뀝니다. 누르면 받지 않고 다음 프리장 · 정규장 시각(한국)을 알려 줍니다. 프리장에는 <b>프리장</b>',
       'Finnhub 무료 키는 1분에 60번까지라 지수 → 옐로우업다운 9종목 → 옐로우닷이 켜진 종목 → 나머지 차례로 받고, 넘으면 1분쯤 기다렸다 이어 받습니다(모두 받는 데 1~2분)',
-      '프리장(뉴욕 평일 4:00~9:30 · 한국 18:00~23:30, 서머타임 17:00~22:30)에 누르면 키 · 가입 없이 모든 기호를 몇 초 만에 받습니다 — Finnhub 무료 키는 프리장 가격을 주지 않습니다',
+      '프리장(뉴욕 거래일 4:00~9:30 · 한국 18:00~23:30, 서머타임 17:00~22:30)에 누르면 키 · 가입 없이 모든 기호를 몇 초 만에 받습니다 — Finnhub 무료 키는 프리장 가격을 주지 않습니다',
       '<b>트레이딩뷰</b>(15분 늦은 값) · <b>Webull</b>(실시간) 공개 시세와 서버가 받아 둔 가격을 함께 받아 기호마다 더 새 가격을 씁니다. 트레이딩뷰 값이 많으면 시각 옆에 <b>(15분 늦은 값)</b>이라고 적습니다',
       '트레이딩뷰 · Webull 시세는 공식 API가 아니라 그 회사 사이트 · 앱이 쓰는 주소라 언제든 막힐 수 있습니다. Webull은 한국 통신망에서 막힌 적이 있어, 이 기기에서 막히면 사흘 동안은 건너뜁니다',
       '둘 다 막히면 서버(GitHub · 미국)가 받아 사이트에 올려 둔 가격으로 보여 줍니다. 서버는 늘 돌지 않고 <b>필요한 날만</b> 켭니다 — 안내 칸의 <b>서버에서 받기 시작</b>(GitHub에서 Run workflow)을 누르면 그날 9:30까지 10분마다 받습니다(30분이 지난 값은 쓰지 않음)',
@@ -3218,35 +3278,40 @@ fetch('./switch_bt.json?'+Date.now())
   .then(j=>{if(j&&j.rows){SWBT=j;render();}})
   .catch(()=>{});
 
-/* 수집이 멈췄는지 — 마지막 종가 다음 날부터 빠진 미국 거래일 수(주말만 빼고 공휴일은 모름).
+/* 수집이 멈췄는지 — 마지막 종가 다음 날부터 빠진 미국 거래일 수(주말 · 휴장일 뺌 — 휴장일은 NY_OFF에 적힌 해까지).
    수집은 뉴욕 16:16(한국 06:16 · 서머타임 05:16, Claude 예약 작업)에 하고, 안 되면 GitHub 예약 한국 07:23 · 10:47 · 14:17이 다시 시도한다(몇 시간 늦을 수 있음).
    그날 종가는 다음 날 뉴욕 06시(한국 저녁 8시쯤)까지 기다린다.
-   1거래일은 휴장일일 수 있어 부드럽게, 2거래일부터는 멈춘 것으로 알린다 */
+   1거래일은 부드럽게, 2거래일부터는 멈춘 것으로 알린다 */
 const STALE_MIN=2;
 const staleMsg=(n,what)=>n>=STALE_MIN?`${what} ${n}거래일째 그대로입니다. 자동 수집이 멈췄을 수 있습니다.`
-  :n===1?`${what} 하루 늦습니다. 미국 휴장일이 아니면 자동 수집이 늦어지는 중입니다.`:'';
+  :n===1?`${what} 하루 늦습니다. ${nyNow().d.slice(0,4)>NY_KNOWN?'미국 휴장일이 아니면 ':''}자동 수집이 늦어지는 중입니다.`:'';
 function missedDays(last){
   if(!last)return 0;
-  const ny=new Date(new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})).getTime()-10*3600e3);
-  const end=new Date(ny.getFullYear(),ny.getMonth(),ny.getDate());
-  if(ny.getHours()<20)end.setDate(end.getDate()-1);
-  const [y,m,d]=last.split('-').map(Number), t=new Date(y,m-1,d+1);
-  let n=0;
-  for(;t<=end;t.setDate(t.getDate()+1))if(t.getDay()%6)n++;
-  return n;
+  const end=nyNow(Date.now()/1000-30*3600).d;   // 뉴욕 시각에서 30시간 전의 날짜 = 그날 종가를 기다리는 때(다음 날 06시까지)가 지난 마지막 날
+  return last<end?wdAfter(last,end):0;
 }
-let LASTD=null;   /* data.json의 마지막 종가 날짜 */
+let LASTD=null, LCOUNT=0;   /* data.json의 마지막 종가 날짜 · 종목 수 */
+/* 날짜 줄 — 미국 날짜(요일) 종가 · 최신인지 · 그 장이 끝난 한국 시각 (2026-12-05 사용자: 종가가 한국 시간인지 미국 시간인지, 얼마나 최신인지 모르겠다).
+   최신 = 정규장이 끝난 가장 최근 미국 거래일의 종가까지 들어와 있음. 1분마다 · 화면으로 돌아올 때 다시 센다 */
+function stampSet(){
+  const el=document.getElementById('stamp');if(!el||!LASTD)return;
+  const ls=lastSess();
+  const nb=s=>s.replace(/ /g,'\u00a0');   /* '미국 12/4(금)' · '한국 12/5(토) 06:00'은 한 덩어리로, '·'는 앞 낱말에 붙여 줄 머리에 오지 않게 */
+  STAMP_TXT=`${nb('미국 '+usDay(LASTD))} 종가\u00a0· ${nb('한국 '+kst(nyAt(LASTD,closeHM(LASTD))))} 마감\u00a0· `+   /* 한국 시각은 그 종가 바로 뒤 */
+    (LASTD>=ls?'<b class="fr">최신</b>':`<b class="fr wait">${nb('미국 '+usDay(ls))} 종가는 수집 전</b>`)+`\u00a0· ${LCOUNT}종목`;
+  const n=missedDays(LASTD), w=document.getElementById('stale');
+  if(w){w.hidden=!n;w.textContent=n?staleMsg(n,'종가가'):'';}
+  lvStamp();
+}
+function lvTick(){if(!LASTD)return;stampSet();if(!(LVS&&LVS.busy))lvBtn();}
+setInterval(lvTick,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lvTick();});
 fetch('./data.json?'+Date.now())
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(j=>{
     LIVE=j.data||{};STAMP=j.updated;
-    const el=document.getElementById('stamp');
-    const last=LASTD=Object.values(LIVE).map(x=>x.date).filter(Boolean).sort().pop();
-    if(el&&last){const [,m,d]=last.split('-').map(Number);
-      el.textContent=`${m}/${d} 종가 · ${j.count}종목`;
-      const n=missedDays(last), w=document.getElementById('stale');
-      if(n){w.hidden=false;w.textContent=staleMsg(n,'종가가');}}
-    STAMP_TXT=el?el.textContent:null;
+    LASTD=Object.values(LIVE).map(x=>x.date).filter(Boolean).sort().pop()||null;LCOUNT=j.count;
+    try{stampSet();}catch(e){}   /* 날짜 줄이 깨져도 목록은 그린다 */
     render();
     if(st.view==='desk'&&DESK)renderDesk();
     lvUI();
