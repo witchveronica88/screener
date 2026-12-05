@@ -14,6 +14,8 @@ TARGET = 10               # 목표 수익 (%) — 과거 결과를 셀 때 쓰�
 TARGET2 = 20              # 두 번째 목표 (%) — 같은 방식으로 함께 센다
 DIP_DAYS = 30             # 옐로우닷 뒤 목표 도달을 기다려 보는 기간 (거래일) — +10% 긴 기간 · +20%
 DIP_FAST = 15             # 짧게 보는 기간 — +10%가 이 안에 닿았는지도 따로 센다 (화면 추천순의 기준)
+DIP_LONG = 60             # 길게 보는 기간 — +10% · +20%가 이 안에 닿았는지도 따로 센다 (2026-12-05 사용자: 15일 30일 60일로 보고 싶어 —
+                          # 펼친 칸 과거 결과 막대에만 · 옐로우닷 상자 · 추천순 · 상황판 진입 신호는 15 · 30 그대로)
 DIP_YEAR = 250            # 1년(거래일) — 오래 들고 있었다면 1년 뒤 수익 · 그 사이 최저 (2026-11-28 사용자: 1년 뒤 수익도 옐로우닷 칸에)
 # 2026-11-23 사용자 결정: 20·60 → 15·30. 63종목 옐로우닷 약 2,050번: +10% 닿은 비율 15일 57% · 30일 68% (20일 62% · 60일 78%),
 # 종목끼리 차이 ±16%p · ±15%p(60일 ±12%p), 2011~18과 2019~26 순위 상관 15일 0.56 · 20일 0.51 — 짧을수록 종목이 잘 갈리고 추천순이 오래 간다.
@@ -298,10 +300,13 @@ def dip_past(B, I, P):
        관찰 상품(P)을 샀다고 가정한다. DIP_DAYS 안에 장중 고가가 목표에 닿았는지,
        닿기 전 가장 깊은 하락, 못 닿았을 때 기간이 끝난 날 종가 기준 손익을 센다.
        두 번째 목표(TARGET2)는 닿은 비율·걸린 날만 센다. 기간이 안 끝났고 아직 못 닿은 건은 그 비율에서 뺀다.
-       짧은 기간(DIP_FAST) 안에 +10%에 닿았는지도 따로 센다(hitF). 짧은 기간이 지났으면 긴 기간이 안 끝났어도 센다"""
+       짧은 기간(DIP_FAST) 안에 +10%에 닿았는지도 따로 센다(hitF). 짧은 기간이 지났으면 긴 기간이 안 끝났어도 센다.
+       더 긴 기간(DIP_LONG) 안에 +10% · +20%에 닿았는지도 따로 센다(hitL · hit20L). 그 기간이 안 끝났고 아직 못 닿은 건은 뺀다"""
     pidx = {b['d']: i for i, b in enumerate(P)}
     rows = []
     fast = []                                          # (DIP_FAST 안에 닿음, 못 닿았으면 DIP_FAST 뒤 종가 손익 %)
+    long1 = []                                         # (DIP_LONG 안에 +10% 닿음, 못 닿았으면 DIP_LONG 뒤 종가 손익 %)
+    long2 = []                                         # DIP_LONG 안에 +20% 닿음 — 셀 수 있는 건만
     year = []                                          # (1년 뒤 종가 손익 %, 그 1년 안 가장 낮은 저가 %) — 1년이 지난 것만
     for i in range(len(B)):
         if not is_dip(I, i) or (i > 0 and is_dip(I, i - 1)):
@@ -325,6 +330,13 @@ def dip_past(B, I, P):
         okF = hit is not None and hit <= DIP_FAST
         if okF or pi + DIP_FAST <= len(P) - 1:
             fast.append((okF, None if okF else (P[pi + DIP_FAST]['c'] / entry - 1) * 100))
+        endL = min(pi + DIP_LONG, len(P) - 1); doneL = endL - pi >= DIP_LONG
+        hL = next((j for j in range(pi + 1, endL + 1) if P[j]['h'] >= entry * (1 + TARGET / 100)), None)
+        h2L = next((j for j in range(pi + 1, endL + 1) if P[j]['h'] >= entry * (1 + TARGET2 / 100)), None)
+        if hL is not None or doneL:
+            long1.append((hL is not None, None if hL is not None else (P[endL]['c'] / entry - 1) * 100))
+        if h2L is not None or doneL:
+            long2.append(h2L is not None)
         done = end - pi >= DIP_DAYS
         if hit is None and not done:
             continue                                   # 아직 기간이 안 끝난 최근 건은 세지 않는다
@@ -348,6 +360,11 @@ def dip_past(B, I, P):
             'hitF': round(sum(1 for f in fast if f[0]) / len(fast) * 100) if fast else None,
             'missF': sum(1 for f in fast if not f[0]),
             'missAvgF': round(statistics.fmean(f[1] for f in fast if not f[0]), 1) if any(not f[0] for f in fast) else None,
+            'daysL': DIP_LONG, 'nL': len(long1),
+            'hitL': round(sum(1 for f in long1 if f[0]) / len(long1) * 100) if long1 else None,
+            'missL': sum(1 for f in long1 if not f[0]),
+            'missAvgL': round(statistics.fmean(f[1] for f in long1 if not f[0]), 1) if any(not f[0] for f in long1) else None,
+            'hit20L': round(sum(long2) / len(long2) * 100) if long2 else None, 'n20L': len(long2),
             'daysY': DIP_YEAR, 'nY': len(year),
             'retY': round(statistics.median(y[0] for y in year), 1) if year else None,
             'upY': round(sum(1 for y in year if y[0] > 0) / len(year) * 100) if year else None,

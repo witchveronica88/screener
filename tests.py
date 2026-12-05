@@ -256,6 +256,41 @@ class DipPastFast(unittest.TestCase):
         self.assertTrue(0 <= p['hitF'] <= 100)
 
 
+class DipPastLong(unittest.TestCase):
+    """60거래일 안 +10% · +20%(hitL · hit20L): 30일 밖 60일 안에 닿으면 60일만 닿음, 60일이 안 끝났고 못 닿은 건은 뺀다 (2026-12-05)"""
+    def run_case(self, closes):
+        n = len(closes)
+        I = ind([10] + [50] * (n - 1), [-150] + [0] * (n - 1), [20] + [50] * (n - 1))   # 0번 날만 옐로우닷
+        return market.dip_past(bars([100] * n), I, bars(closes, spread=0.1))
+
+    def test_hit_between_30_and_60(self):
+        p = self.run_case([10] * 45 + [11.5] + [12.5] + [12] * 30)   # 산 값 10, 45번에 +10% · 46번에 +20% — 30일 밖 · 60일 안
+        self.assertEqual((p['hit'], p['hitL'], p['nL'], p['missL']), (0, 100, 1, 0))
+        self.assertEqual((p['hit20'], p['hit20L'], p['n20L']), (0, 100, 1))
+        self.assertEqual(p['daysL'], 60)
+
+    def test_miss_loss_at_60(self):
+        p = self.run_case([10] * 61 + [9] * 20)                      # 60거래일 동안 못 닿음 — 60번 종가 10 → 0%
+        self.assertEqual((p['hitL'], p['missL'], p['missAvgL']), (0, 1, 0.0))
+        self.assertEqual((p['hit20L'], p['n20L']), (0, 1))
+
+    def test_pending_left_out(self):
+        p = self.run_case([10] * 40)                                 # 30일은 끝났고 60일은 진행 중 · 못 닿음
+        self.assertEqual((p['n'], p['nL'], p['hitL'], p['n20L'], p['hit20L']), (1, 0, None, 0, None))
+        p = self.run_case([10] * 5 + [11.5] + [10] * 34)             # +10%는 닿음 · +20%는 아직 — +20% 60일에서만 뺌
+        self.assertEqual((p['hitL'], p['nL'], p['hit20L'], p['n20L']), (100, 1, None, 0))
+
+    def test_real_data_invariant(self):
+        with open('test_data.json', encoding='utf-8') as f:
+            fx = json.load(f)
+        B = [{'d': d, 'o': c, 'h': h, 'l': l, 'c': c} for d, h, l, c in fx['SOXX']]
+        p = market.dip_past(B, market.indicators(B), B)
+        self.assertLessEqual(p['nL'], p['n'])                        # 60일은 30일보다 늦게 끝나므로 표본이 같거나 적다
+        self.assertLessEqual(p['n20L'], p['nL'])
+        self.assertLessEqual(p['hit20L'], p['hitL'])
+        self.assertGreaterEqual(p['hitL'], p['hit'] - 15)            # 같은 표본이면 60일이 30일보다 낮을 수 없다 — 표본 차이만큼 여유
+
+
 class UpDown(unittest.TestCase):
     """옐로우업다운(옐로우닷 시작): 매수 LP×(1−5%−n×0.2%) · 매도 LP×(1+10%−n×0.2%), 돈이 바닥나면 평단 +5%에 전부 매도, 돈이 마이너스가 되지 않음"""
     def P(self, closes):
